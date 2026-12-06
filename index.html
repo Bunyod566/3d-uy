@@ -11535,7 +11535,7 @@
       }
       else if (id === 'furn') { T = '🛋️ Mebel salon'; h = '<p class="lp-p">Bu jihozlar oddiy katalogda yoʻq. Sotib olsang, uyingning birinchi qavatiga qoʻyiladi — keyin joyini oʻzing oʻzgartirasan.</p><div class="lp-g">' + CATS[SHOPC].items.map(function (x, i) { var cnt = items.filter(function (t) { return t.c === SHOPC && t.i === i }).length; return card(x[1], x[0], cnt ? 'Uyingda: ' + cnt + ' ta' : x[2] + '×' + x[3] + ' joy', '🪙 ' + SHOPP[i], LIFE.cash < SHOPP[i], 'data-m="' + i + '"') }).join('') + '</div>' }
       else {
-        T = '🚗 Avto salon'; h = '<p class="lp-p">Uyingdagi elektromobilni chiroyli qil.</p>' + '<h4>Mashinalar</h4><div class="lp-g">' + Object.keys(EVM).map(function (id) { var M = EVM[id], own = LIFE.models[id], on = LIFE.model === id; return card(id === 'jip' ? '🚙' : id === 'super' ? '🏎️' : id === 'sport' ? '🚘' : '🚗', M.n, M.d + ' · ' + Math.round(M.max * 3.6) + ' km/soat', on ? '✓ Tanlangan' : own ? 'Tanlash' : '🪙 ' + M.p, on || (!own && LIFE.cash < M.p), 'data-mdl="' + id + '"') }).join('') + '</div>' + '<h4>Shinalar · daraja ' + (LIFE.tire || 0) + '/3</h4><div class="lp-g">' + card('🛞', 'Shinalar', 'Burilishda yaxshiroq ushlaydi', (LIFE.tire || 0) >= 3 ? 'Maksimal' : '🪙 ' + TIREP[LIFE.tire || 0], (LIFE.tire || 0) >= 3 || LIFE.cash < TIREP[LIFE.tire || 0], 'data-tire="1"') + '</div>' + '<h4>Chiqindi quvuri</h4><p class="lp-p">Ovozni oʻzgartiradi. Olovli quvur tezlikda olov chiqaradi</p><div class="lp-cols">' + HEXH.map(function (e, i) { var own = LIFE.exhOwn[i], on = (LIFE.exh || 0) === i; return '<button class="lp-b' + (on ? ' on' : '') + '" data-exh="' + i + '">' + e[0] + (own ? '' : ' · 🪙 ' + e[1]) + '</button>' }).join('') + '</div>' + '<h4>Boʻyash · 🪙 200</h4><div class="lp-cols">' + CARCOL.map(function (c, i) { var own = LIFE.carCols[c[0]], on = LIFE.carCol === c[0]; return '<button class="lp-col' + (on ? ' on' : '') + '" data-c="' + i + '" style="background:' + c[0] + '" title="' + c[1] + (own ? '' : ' — 🪙 200') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' +
+        T = '🚗 Avto salon'; h = '<p class="lp-p">Uyingdagi elektromobilni chiroyli qil.</p>' + '<h4>Mashinalar</h4><div class="lp-g">' + Object.keys(EVM).map(function (id) { var M = EVM[id], own = LIFE.models[id], on = LIFE.model === id; return card(M.ic ? M.ic : id === 'jip' ? '🚙' : id === 'super' ? '🏎️' : id === 'sport' ? '🚘' : '🚗', M.n, M.d + ' · ' + Math.round(M.max * 3.6) + ' km/soat', on ? '✓ Tanlangan' : own ? 'Tanlash' : '🪙 ' + M.p, on || (!own && LIFE.cash < M.p), 'data-mdl="' + id + '"') }).join('') + '</div>' + '<h4>Shinalar · daraja ' + (LIFE.tire || 0) + '/3</h4><div class="lp-g">' + card('🛞', 'Shinalar', 'Burilishda yaxshiroq ushlaydi', (LIFE.tire || 0) >= 3 ? 'Maksimal' : '🪙 ' + TIREP[LIFE.tire || 0], (LIFE.tire || 0) >= 3 || LIFE.cash < TIREP[LIFE.tire || 0], 'data-tire="1"') + '</div>' + '<h4>Chiqindi quvuri</h4><p class="lp-p">Ovozni oʻzgartiradi. Olovli quvur tezlikda olov chiqaradi</p><div class="lp-cols">' + HEXH.map(function (e, i) { var own = LIFE.exhOwn[i], on = (LIFE.exh || 0) === i; return '<button class="lp-b' + (on ? ' on' : '') + '" data-exh="' + i + '">' + e[0] + (own ? '' : ' · 🪙 ' + e[1]) + '</button>' }).join('') + '</div>' + '<h4>Boʻyash · 🪙 200</h4><div class="lp-cols">' + CARCOL.map(function (c, i) { var own = LIFE.carCols[c[0]], on = LIFE.carCol === c[0]; return '<button class="lp-col' + (on ? ' on' : '') + '" data-c="' + i + '" style="background:' + c[0] + '" title="' + c[1] + (own ? '' : ' — 🪙 200') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' +
           '<h4>Disklar · 🪙 250</h4><div class="lp-cols">' + HRIMS.map(function (c, i) { var own = !i || LIFE.rimOwn[c[0]], on = (LIFE.rim || HRIMS[0][0]) === c[0]; return '<button class="lp-col lp-rim' + (on ? ' on' : '') + '" data-r="' + i + '" style="background:radial-gradient(circle,' + c[0] + ' 45%,#15181c 47%)" title="' + c[1] + (own ? '' : ' — 🪙 250') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' + '<h4>Dvigatel · daraja ' + (LIFE.eng || 0) + '/3</h4><div class="lp-g">' + card('⚙️', 'Dvigatelni kuchaytirish', 'Har daraja tezlikni 12% oshiradi', (LIFE.eng || 0) >= 3 ? 'Maksimal' : '🪙 ' + (800 * ((LIFE.eng || 0) + 1)), (LIFE.eng || 0) >= 3 || LIFE.cash < 800 * ((LIFE.eng || 0) + 1), 'data-en="1"') + '</div>' + '<h4>Yangilanishlar</h4><div class="lp-g">' + card('🚀', 'Turbo dvigatel', 'Tezlik 40% oshadi', LIFE.turbo ? '✓ Bor' : '🪙 1500', LIFE.turbo || LIFE.cash < 1500, 'data-u="turbo"') + card('💡', 'Neon chiroq', 'Mashina ostida yonadigan chiroq', LIFE.neon ? (LIFE.neon === 2 ? 'Oʻchirish' : 'Yoqish') : '🪙 400', !LIFE.neon && LIFE.cash < 400, 'data-u="neon"') + '</div>'
       }
       openP(T, h, function (B) {
@@ -11894,17 +11894,77 @@
       elektro: { n: 'Elektro', p: 0, max: 22, acc: 9, grip: 7.5, w: 1.95, l: 4.4, h: .55, c: .35, cw: 1.7, cl: 2.5, ch: .5, cz: .15, r: .36, d: 'Jim va tejamkor elektromobil' },
       sport: { n: 'Sport', p: 3000, max: 30, acc: 13, grip: 7.8, w: 2, l: 4.6, h: .45, c: .28, cw: 1.6, cl: 2, ch: .42, cz: .3, r: .36, sp: 1, d: 'Past va tez sport mashina' },
       jip: { n: 'Jip', p: 5000, max: 26, acc: 11, grip: 9.5, w: 2.1, l: 4.7, h: .85, c: .5, cw: 1.9, cl: 2.9, ch: .75, cz: .2, r: .46, rack: 1, d: 'Baland, mahkam ushlaydigan jip' },
-      super: { n: 'Superkar', p: 9000, max: 36, acc: 17, grip: 8.4, w: 2.05, l: 4.6, h: .4, c: .24, cw: 1.5, cl: 1.7, ch: .38, cz: .1, r: .37, sp: 2, d: 'Eng tez superkar' }
+      super: { n: 'Superkar', p: 9000, max: 36, acc: 17, grip: 8.4, w: 2.05, l: 4.6, h: .4, c: .24, cw: 1.5, cl: 1.7, ch: .38, cz: .1, r: .37, sp: 2, d: 'Eng tez superkar' },
+      /* rasmlardagi mashinalarga oʻxshash yangi modellar (look — batafsil shakl, col — zavod rangi, fi/ri — old/orqa oyna qiyaligi, cp — orqa ustun) */
+      mustang: { n: 'Muskul-kar', p: 6500, max: 34, acc: 15, grip: 7.9, w: 2.02, l: 4.8, h: .5, c: .3, cw: 1.66, cl: 1.95, ch: .42, cz: .6, r: .39, look: 'muscle', col: '#d0242a', fi: .55, ri: .75, cp: .5, ic: '🏁', d: 'Qizil muskul-kar, kapotida oq chiziqlar' },
+      mgzs: { n: 'Shahar SUV', p: 4200, max: 25, acc: 11, grip: 9.2, w: 1.92, l: 4.35, h: .62, c: .46, cw: 1.72, cl: 2.55, ch: .6, cz: .35, r: .42, look: 'suv', col: '#d0242a', fi: .38, ri: .15, cp: .3, ic: '🚙', d: 'Qizil, ixcham va qulay shahar krossoveri' },
+      xover: { n: 'Elektro krossover', p: 7800, max: 29, acc: 17, grip: 8.6, w: 2, l: 4.6, h: .62, c: .44, cw: 1.72, cl: 2.45, ch: .55, cz: .4, r: .45, look: 'xover', col: '#e8741c', fi: .5, ri: .9, cp: .45, ic: '⚡', d: 'Toʻq sariq, qora tomli elektr krossover' },
+      retro: { n: 'Retro Turbo', p: 8200, max: 32, acc: 14, grip: 7.2, w: 1.98, l: 4.3, h: .5, c: .3, cw: 1.5, cl: 2, ch: .42, cz: .55, r: .38, look: 'retro', col: '#f2c80f', fi: .5, ri: .85, cp: .6, ic: '🌟', d: 'Sariq klassik sport-kupe, dumli spoyler' }
     };
     var HEXH = [['Oddiy', 0], ['Sport', 600], ['Olovli', 1500]], TIREP = [900, 1800, 2700];
     ['model', 'models', 'tire', 'exh', 'exhOwn', 'driftBest', 'races'].forEach(function (k) { if (LIFE[k] === undefined) LIFE[k] = { model: 'elektro', models: { elektro: 1 }, tire: 0, exh: 0, exhOwn: { 0: 1 }, driftBest: 0, races: 0 }[k] });
     function evDims() { return EVM[LIFE.model] || EVM.elektro }
     function evStats() { var M = evDims(), e = 1 + .12 * (LIFE.eng || 0); return { max: M.max * e * (LIFE.turbo ? 1.25 : 1), acc: M.acc * e * (LIFE.turbo ? 1.2 : 1), grip: M.grip * (1 + .1 * (LIFE.tire || 0)) } }
     var EVP = { ind: [], tail: null, flame: null };
+    /* kuzov rangi: tanlangan boʻlsa shu, boʻlmasa modelning zavod rangi */
+    function evBase() { return LIFE.carCol || (EVM[LIFE.model] || {}).col || '#e9ecef' }
+    var EVPM = [];
+    /* yon profil (z,y) boʻyicha prizma: oynali kabina va ustunlar uchun */
+    function evPrism(g, pts, wid, mt, x) {
+      var s = new THREE.Shape(); pts.forEach(function (p, i) { if (i) s.lineTo(-p[0], p[1]); else s.moveTo(-p[0], p[1]) });
+      var m = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: wid, bevelEnabled: false }), mt); m.rotation.y = Math.PI / 2; m.position.set(x - wid / 2, 0, 0); m.castShadow = true; g.add(m); return m
+    }
+    function evDetail(g, D) {
+      var PM = EVB.material, T = D.c + D.h, cf = D.cz - D.cl / 2, cr = D.cz + D.cl / 2, rf = cf + D.fi, rr = cr - D.ri, top = T + D.ch, L = D.l / 2, W = D.w / 2, k = D.look,
+        glass = phong('#16293f', 110), dk = mat('#1b1e23'), chr = mat('#b4bcc8'), wht = mat('#f4f6fa'), red = new THREE.MeshBasicMaterial({ color: '#b01212' }), amb = new THREE.MeshBasicMaterial({ color: '#ff9d1a' }), roofM = k === 'xover' ? dk : PM;
+      function P(w, h, d, mt, x, y, z) { var m = gbox(g, w, h, d, mt, x, y, z, 1); if (mt === PM) EVPM.push(m); return m }
+      function S(pts, wid, mt, x) { var m = evPrism(g, pts, wid, mt, x); if (mt === PM) EVPM.push(m); return m }
+      function lamp(x, y, z, r) { var a = new THREE.Mesh(new THREE.CylinderGeometry(r, r, .1, 18), LAMPM), b = new THREE.Mesh(new THREE.CylinderGeometry(r + .035, r + .035, .08, 18), chr); a.rotation.x = b.rotation.x = Math.PI / 2; a.position.set(x, y, z); b.position.set(x, y, z + .04); g.add(a, b) }
+      /* oynali kabina + tom + A va C ustunlar */
+      S([[cf, T - .01], [rf, top], [rr, top], [cr, T - .01]], D.cw, glass, 0);
+      P(D.cw + .02, .05, rr - rf + .04, roofM, 0, top + .02, (rf + rr) / 2);
+      [-1, 1].forEach(function (o) {
+        var x = o * (D.cw / 2 - .005);
+        S([[cf, T], [rf, top], [rf + .09, top], [cf + .12, T]], .05, PM, x);
+        S([[rr - .1, top], [rr, top], [cr, T - .01], [cr - D.cp - .35, T - .01]], .05, PM, x);
+        P(.16, .1, .1, dk, o * (D.cw / 2 + .13), T + .14, cf + .28);
+        P(.04, .1, D.l * .5, dk, o * (W + .01), D.c + .05, 0);
+        [-1, 1].forEach(function (s) { var ar = new THREE.Mesh(new THREE.CylinderGeometry(D.r + (k === 'xover' ? .15 : .08), D.r + (k === 'xover' ? .15 : .08), .04, 18, 1, false, 0, Math.PI), dk); ar.rotation.z = Math.PI / 2; ar.position.set(o * W, D.r, s * (L - .82)); g.add(ar) })
+      });
+      if (k === 'muscle') {
+        [-.17, .17].forEach(function (x) { P(.24, .012, cf + L - .02, wht, x, T + .007, (cf - L) / 2); P(.24, .012, rr - rf, wht, x, top + .05, (rf + rr) / 2); P(.24, .012, L - cr - .02, wht, x, T + .007, (cr + L) / 2) });
+        P(D.w * .56, .2, .06, dk, 0, D.c + D.h * .42, -L + .005); P(D.w * .5, .018, .07, chr, 0, D.c + D.h * .42 + .05, -L + .005); P(D.w * .5, .018, .07, chr, 0, D.c + D.h * .42 - .04, -L + .005);
+        P(D.w * .7, .1, .08, dk, 0, D.c + .09, -L + .005); P(D.w * .98, .04, .22, dk, 0, D.c + .02, -L - .05);
+        [-1, 1].forEach(function (o) { P(.34, .07, .07, LAMPM, o * (W - .34), D.c + D.h * .8, -L - .005); P(.4, .12, .06, dk, o * (W - .34), D.c + D.h * .8, -L + .01) });
+        P(D.w * .8, .06, .16, PM, 0, T + .05, L - .2); P(D.w * .7, .08, .1, dk, 0, D.c + .06, L)
+      } else if (k === 'suv') {
+        [-1, 1].forEach(function (o) { P(.04, .05, rr - rf - .1, dk, o * (D.cw / 2 - .1), top + .065, (rf + rr) / 2); P(.05, .16, D.l * .86, dk, o * (W + .005), D.c + .08, 0) });
+        P(D.cw * .9, .05, .2, PM, 0, top + .035, rr + .02);
+        P(D.w * .62, .28, .06, dk, 0, D.c + D.h * .5, -L + .005); P(D.w * .62, .015, .07, mat('#3a3f47'), 0, D.c + D.h * .5 + .07, -L + .005); P(D.w * .62, .015, .07, mat('#3a3f47'), 0, D.c + D.h * .5 - .06, -L + .005); P(.13, .13, .07, chr, 0, D.c + D.h * .5, -L + .008);
+        P(D.w * .5, .12, .07, dk, 0, D.c + .1, -L + .005); P(D.w * .92, .08, .12, mat('#9aa1ab'), 0, D.c + .03, -L - .01);
+        [-1, 1].forEach(function (o) { P(.46, .08, .07, LAMPM, o * (W - .3), D.c + D.h * .82, -L - .005); P(.18, .1, .07, LAMPM, o * (W - .55), D.c + .1, -L) })
+      } else if (k === 'xover') {
+        [-1, 1].forEach(function (o) { P(.06, .26, D.l - .3, dk, o * (W + .01), D.c + .13, 0) });
+        P(D.w * .98, .3, .1, dk, 0, D.c + .15, -L + .02); P(D.w * .98, .3, .1, dk, 0, D.c + .15, L - .02);
+        P(D.w * .86, .22, .06, dk, 0, D.c + D.h * .72, -L + .005); P(D.w * .8, .035, .07, LAMPM, 0, D.c + D.h * .8, -L - .005);
+        [-1, 1].forEach(function (o) { P(.05, .26, .07, LAMPM, o * (W - .12), D.c + D.h * .62, -L - .005) });
+        P(D.w * .6, .03, .08, chr, 0, D.c + .36, -L); P(D.w * .8, .05, .06, red, 0, T - .06, L + .005)
+      } else if (k === 'retro') {
+        [-1, 1].forEach(function (o) {
+          P(.5, .16, 1, PM, o * (W - .32), T + .07, -L + .7); lamp(o * (W - .32), T + .15, -L + .2, .15);
+          P(.1, .3, 1, PM, o * (W + .02), D.c + .28, L - .82);
+          var mr = new THREE.Mesh(new THREE.SphereGeometry(.08, 10, 8), chr); mr.position.set(o * (D.cw / 2 + .12), T + .12, cf + .3); g.add(mr);
+          P(.14, .06, .07, amb, o * (W - .22), D.c + .17, -L - .005)
+        });
+        P(D.w * .98, .14, .12, dk, 0, D.c + .12, -L); P(.5, .12, .04, wht, 0, D.c + .17, -L - .07);
+        P(D.w * .98, .14, .1, dk, 0, D.c + .12, L); P(D.w * .8, .1, .06, red, 0, D.c + D.h * .78, L + .005);
+        P(D.w * .78, .07, .55, PM, 0, T + .12, L - .4); P(D.w * .78, .11, .06, PM, 0, T + .15, L - .13); P(.7, .04, .3, dk, 0, T + .015, L - 1)
+      }
+    }
     function buildEV() {
       var D = evDims(), g = EVG; g.children.slice().forEach(function (c) { if (c !== EVL && c !== EVL.target && c !== neonM) g.remove(c) }); EVW.length = 0; EVHUBS.length = 0;
-      EVB = gbox(g, D.w, D.h, D.l, mat(LIFE.carCol || '#e9ecef'), 0, D.c + D.h / 2, 0, 1); gbox(g, D.cw, D.ch, D.cl, mat('#1f252c'), 0, D.c + D.h + D.ch / 2, D.cz, 1);
-      gbox(g, D.cw + .04, .06, D.cl * .78, EVB.material, 0, D.c + D.h + D.ch + .02, D.cz);
+      EVB = gbox(g, D.w, D.h, D.l, mat(evBase()), 0, D.c + D.h / 2, 0, 1); EVPM.length = 0; if (!D.look) gbox(g, D.cw, D.ch, D.cl, mat('#1f252c'), 0, D.c + D.h + D.ch / 2, D.cz, 1);
+      if (!D.look) gbox(g, D.cw + .04, .06, D.cl * .78, EVB.material, 0, D.c + D.h + D.ch + .02, D.cz);
       if (D.sp) { gbox(g, D.w * (D.sp > 1 ? .95 : .8), .07, .35, mat('#22252b'), 0, D.c + D.h + (D.sp > 1 ? .42 : .28), D.l / 2 - .25);[-.5, .5].forEach(function (x) { gbox(g, .08, D.sp > 1 ? .42 : .28, .1, mat('#22252b'), x, D.c + D.h + (D.sp > 1 ? .21 : .14), D.l / 2 - .25) }) }
       if (D.rack) gbox(g, D.cw * .9, .06, D.cl * .7, mat('#22252b'), 0, D.c + D.h + D.ch + .12, D.cz);
       gbox(g, D.w - .1, .08, .1, LAMPM, 0, D.c + D.h * .65, -D.l / 2 - .01); EVP.tail = new THREE.MeshBasicMaterial({ color: '#7a1212' }); gbox(g, D.w - .1, .08, .1, EVP.tail, 0, D.c + D.h * .7, D.l / 2 + .01);
@@ -11913,6 +11973,7 @@
       [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (p) { var wh = new THREE.Mesh(new THREE.CylinderGeometry(D.r, D.r, .28, 18), mat('#15181c')); wh.rotation.z = Math.PI / 2; wh.position.set(p[0] * (D.w / 2 - .06), D.r, p[1] * (D.l / 2 - .82)); wh.castShadow = true; g.add(wh); EVW.push(wh) });
       var pipe = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, .25, 8), mat('#aab2bd')); pipe.rotation.x = Math.PI / 2; pipe.position.set(.5, D.c + .12, D.l / 2 + .08); g.add(pipe);
       EVP.flame = new THREE.Mesh(new THREE.ConeGeometry(.12, .7, 8), new THREE.MeshBasicMaterial({ color: '#ff8a1f', transparent: true, opacity: .85 })); EVP.flame.rotation.x = -Math.PI / 2; EVP.flame.position.set(.5, D.c + .12, D.l / 2 + .5); EVP.flame.visible = false; g.add(EVP.flame);
+      if (D.look) evDetail(g, D);
       EVL.position.set(0, D.c + D.h * .6, -D.l / 2 - .1); carLook()
     }
     /* toʻqnashuv nuqtalari endi model oʻlchamiga qarab */
@@ -12771,7 +12832,7 @@
     hemi.intensity = .7; sun.intensity = .95; var SUNO = [-20, 34, 15];
     /* mashinalar, avtobuslar, odamlar ostida yumshoq soya */
     blob(ch, 1, 1, .02).scale.set(1.1, 1, 1.1);
-    (function () { var g0 = buildEV; buildEV = function () { g0(); var D = evDims(); blob(EVG, D.w + .9, D.l + 1, .03); EVB.material = phong(LIFE.carCol || '#e9ecef', 80); carLook() } })();
+    (function () { var g0 = buildEV; buildEV = function () { g0(); var D = evDims(); blob(EVG, D.w + .9, D.l + 1, .03); EVB.material = phong(evBase(), 80); EVPM.forEach(function (m) { m.material = EVB.material }); carLook() } })();
     buildEV(); BUSES.forEach(function (b) { blob(b.g, 3.4, 12.5, .03); b.g.children[0].material = phong(b.R.col, 60) });
     /* ===================== KAMERA: ODAM KOʻZIDAN (birinchi shaxs) — sichqoncha qulflanadi, kursor yashiriladi ===================== */
     var FP = false, FPY = 0, FPP = 0, FPNL = false, FPLT = 0, FPT = matchMedia('(pointer:coarse)').matches;
@@ -13066,7 +13127,7 @@
     function skinTex(i, base) { var k = i + '|' + base; if (!GSKT[k]) { var c = document.createElement('canvas'); c.width = c.height = 512; skinDraw(c.getContext('2d'), GSK[i].d, base, 512); var t = new THREE.CanvasTexture(c); t.anisotropy = 4; GSKT[k] = t } return GSKT[k] }
     function skinImg(i) { var base = LIFE.carCol || '#e9ecef', k = i + '|' + base; if (!GSKI[k]) { var c = document.createElement('canvas'); c.width = c.height = 96; var g = c.getContext('2d'); if (GSK[i].d) skinDraw(g, GSK[i].d, base, 96); else { g.fillStyle = base; g.fillRect(0, 0, 96, 96) } try { GSKI[k] = c.toDataURL() } catch (e) { GSKI[k] = '' } } return GSKI[k] }
     function applySkin() {
-      if (!EVB) return; var m = EVB.material, i = GAR.on && GAR.pv != null ? GAR.pv : (LIFE.skin || 0), sk = GSK[i] || GSK[0], base = LIFE.carCol || '#e9ecef';
+      if (!EVB) return; var m = EVB.material, i = GAR.on && GAR.pv != null ? GAR.pv : (LIFE.skin || 0), sk = GSK[i] || GSK[0], base = evBase();
       if (sk.d) { m.map = skinTex(i, base); m.color.set('#ffffff') } else { m.map = null; m.color.set(base) } m.needsUpdate = true;
       if (neonM && neonM.material) neonM.material.color.set(LIFE.neonC || '#39d0ff')
     }
@@ -13191,7 +13252,7 @@
       if (t === 'car') {
         h = '<p class="g-p">Avto salonda sotib olgan mashinalaring shu yerda. Yangisini ham shu yerdan olsang boʻladi.</p>' + Object.keys(EVM).map(function (id) {
           var M = EVM[id], own = LIFE.models[id], on = LIFE.model === id;
-          return gCard(id === 'jip' ? '🚙' : id === 'super' ? '🏎️' : id === 'sport' ? '🚘' : '🚗', M.n, M.d + ' · ' + Math.round(M.max * 3.6) + ' km/soat', on ? '✓' : own ? 'Tanlash' : '🪙 ' + M.p, on || (!own && LIFE.cash < M.p), 'data-mdl="' + id + '"', on)
+          return gCard(M.ic ? M.ic : id === 'jip' ? '🚙' : id === 'super' ? '🏎️' : id === 'sport' ? '🚘' : '🚗', M.n, M.d + ' · ' + Math.round(M.max * 3.6) + ' km/soat', on ? '✓' : own ? 'Tanlash' : '🪙 ' + M.p, on || (!own && LIFE.cash < M.p), 'data-mdl="' + id + '"', on)
         }).join('')
       }
       else if (t === 'paint') {
@@ -15049,7 +15110,7 @@
     var cityStepB5 = cityStep; cityStep = function (dt) { cityStepB5(dt); wantStep(dt) };
 
     /* ===================== 🚘 MoshinSot: mashina sotish va sotib olish (telefon va kompyuter ilovasi) ===================== */
-    var MSV = { elektro: 1200, sport: 3000, jip: 5000, super: 9000 }, MSI = { elektro: '🚗', sport: '🚘', jip: '🚙', super: '🏎️' }, HOMEP = { x: EVG.position.x, z: EVG.position.z, r: EVG.rotation.y };
+    var MSV = { elektro: 1200, sport: 3000, jip: 5000, super: 9000, mustang: 6500, mgzs: 4200, xover: 7800, retro: 8200 }, MSI = { mustang: '🏁', mgzs: '🚙', xover: '⚡', retro: '🌟', elektro: '🚗', sport: '🚘', jip: '🚙', super: '🏎️' }, HOMEP = { x: EVG.position.x, z: EVG.position.z, r: EVG.rotation.y };
     var MSNAMES = ['Bekzod', 'Aziz', 'Diyor', 'Sardor', 'Jasur', 'Otabek', 'Nodir', 'Sherzod', 'Ulugʻbek', 'Rustam'], MSCOL = ['#e63946', '#3a86ff', '#2b2d42', '#f4f2ee', '#ffcf33', '#2fa56a', '#9b5de5'];
     function msOwned() { return Object.keys(EVM).filter(function (k) { return LIFE.models && LIFE.models[k] }) }
     function msNoCar() { return msOwned().length === 0 }
