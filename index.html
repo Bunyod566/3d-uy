@@ -11147,7 +11147,7 @@
       t2El.textContent = t; t2El.style.opacity = 1; clearTimeout(t2El.t); t2El.t = setTimeout(function () { t2El.style.opacity = 0 }, 1800)
     }
     function driveStep(dt) {
-      var g = EVG, fw = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), st = (keys.left ? 1 : 0) - (keys.right ? 1 : 0), mx = (keys.run ? 22 : 14) * (LIFE.turbo ? 1.4 : 1) * (1 + .12 * (LIFE.eng || 0));
+      var g = EVG, fw = (keys.up ? 1 : 0) - (keys.down ? 1 : 0), st = (keys.left ? 1 : 0) - (keys.right ? 1 : 0), mx = (keys.run ? 22 : 14) * (LIFE.turbo ? 1.4 : 1) * engMul(engLvl()).max;
       if (fw > 0) drive.v += (drive.v < 0 ? 22 : 8) * dt; else if (fw < 0) drive.v -= (drive.v > 0 ? 22 : 6) * dt; else { drive.v *= Math.exp(-1.2 * dt); if (Math.abs(drive.v) < .08) drive.v = 0 }
       if (drive.v > mx) drive.v = Math.max(mx, drive.v - 12 * dt); if (drive.v < -6) drive.v = -6;
       drive.st += (st - drive.st) * Math.min(1, dt * 6);
@@ -11536,7 +11536,7 @@
       else if (id === 'furn') { T = '🛋️ Mebel salon'; h = '<p class="lp-p">Bu jihozlar oddiy katalogda yoʻq. Sotib olsang, uyingning birinchi qavatiga qoʻyiladi — keyin joyini oʻzing oʻzgartirasan.</p><div class="lp-g">' + CATS[SHOPC].items.map(function (x, i) { var cnt = items.filter(function (t) { return t.c === SHOPC && t.i === i }).length; return card(x[1], x[0], cnt ? 'Uyingda: ' + cnt + ' ta' : x[2] + '×' + x[3] + ' joy', '🪙 ' + SHOPP[i], LIFE.cash < SHOPP[i], 'data-m="' + i + '"') }).join('') + '</div>' }
       else {
         T = '🚗 Avto salon'; h = '<p class="lp-p">Uyingdagi elektromobilni chiroyli qil.</p>' + '<h4>Mashinalar</h4><div class="lp-g">' + Object.keys(EVM).map(function (id) { var M = EVM[id], own = LIFE.models[id], on = LIFE.model === id; return card(M.ic ? M.ic : id === 'jip' ? '🚙' : id === 'super' ? '🏎️' : id === 'sport' ? '🚘' : '🚗', M.n, M.d + ' · ' + Math.round(M.max * 3.6) + ' km/soat', on ? '✓ Tanlangan' : own ? 'Tanlash' : '🪙 ' + M.p, on || (!own && LIFE.cash < M.p), 'data-mdl="' + id + '"') }).join('') + '</div>' + '<h4>Shinalar · daraja ' + (LIFE.tire || 0) + '/3</h4><div class="lp-g">' + card('🛞', 'Shinalar', 'Burilishda yaxshiroq ushlaydi', (LIFE.tire || 0) >= 3 ? 'Maksimal' : '🪙 ' + TIREP[LIFE.tire || 0], (LIFE.tire || 0) >= 3 || LIFE.cash < TIREP[LIFE.tire || 0], 'data-tire="1"') + '</div>' + '<h4>Chiqindi quvuri</h4><p class="lp-p">Ovozni oʻzgartiradi. Olovli quvur tezlikda olov chiqaradi</p><div class="lp-cols">' + HEXH.map(function (e, i) { var own = LIFE.exhOwn[i], on = (LIFE.exh || 0) === i; return '<button class="lp-b' + (on ? ' on' : '') + '" data-exh="' + i + '">' + e[0] + (own ? '' : ' · 🪙 ' + e[1]) + '</button>' }).join('') + '</div>' + '<h4>Boʻyash · 🪙 200</h4><div class="lp-cols">' + CARCOL.map(function (c, i) { var own = LIFE.carCols[c[0]], on = LIFE.carCol === c[0]; return '<button class="lp-col' + (on ? ' on' : '') + '" data-c="' + i + '" style="background:' + c[0] + '" title="' + c[1] + (own ? '' : ' — 🪙 200') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' +
-          '<h4>Disklar · 🪙 250</h4><div class="lp-cols">' + HRIMS.map(function (c, i) { var own = !i || LIFE.rimOwn[c[0]], on = (LIFE.rim || HRIMS[0][0]) === c[0]; return '<button class="lp-col lp-rim' + (on ? ' on' : '') + '" data-r="' + i + '" style="background:radial-gradient(circle,' + c[0] + ' 45%,#15181c 47%)" title="' + c[1] + (own ? '' : ' — 🪙 250') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' + '<h4>Dvigatel · daraja ' + (LIFE.eng || 0) + '/3</h4><div class="lp-g">' + card('⚙️', 'Dvigatelni kuchaytirish', 'Har daraja tezlikni 12% oshiradi', (LIFE.eng || 0) >= 3 ? 'Maksimal' : '🪙 ' + (800 * ((LIFE.eng || 0) + 1)), (LIFE.eng || 0) >= 3 || LIFE.cash < 800 * ((LIFE.eng || 0) + 1), 'data-en="1"') + '</div>' + '<h4>Yangilanishlar</h4><div class="lp-g">' + card('🚀', 'Turbo dvigatel', 'Tezlik 40% oshadi', LIFE.turbo ? '✓ Bor' : '🪙 1500', LIFE.turbo || LIFE.cash < 1500, 'data-u="turbo"') + card('💡', 'Neon chiroq', 'Mashina ostida yonadigan chiroq', LIFE.neon ? (LIFE.neon === 2 ? 'Oʻchirish' : 'Yoqish') : '🪙 400', !LIFE.neon && LIFE.cash < 400, 'data-u="neon"') + '</div>'
+          '<h4>Disklar · 🪙 250</h4><div class="lp-cols">' + HRIMS.map(function (c, i) { var own = !i || LIFE.rimOwn[c[0]], on = (LIFE.rim || HRIMS[0][0]) === c[0]; return '<button class="lp-col lp-rim' + (on ? ' on' : '') + '" data-r="' + i + '" style="background:radial-gradient(circle,' + c[0] + ' 45%,#15181c 47%)" title="' + c[1] + (own ? '' : ' — 🪙 250') + '" aria-label="' + c[1] + '"></button>' }).join('') + '</div>' + '<h4>' + engUI().title + '</h4><div class="lp-g">' + card('⚙️', 'Dvigatelni kuchaytirish', engUI().sub, engUI().btn, engUI().dis, 'data-en="1"') + '</div>' + '<h4>Yangilanishlar</h4><div class="lp-g">' + card('🚀', 'Turbo dvigatel', 'Tezlik 40% oshadi', LIFE.turbo ? '✓ Bor' : '🪙 1500', LIFE.turbo || LIFE.cash < 1500, 'data-u="turbo"') + card('💡', 'Neon chiroq', 'Mashina ostida yonadigan chiroq', LIFE.neon ? (LIFE.neon === 2 ? 'Oʻchirish' : 'Yoqish') : '🪙 400', !LIFE.neon && LIFE.cash < 400, 'data-u="neon"') + '</div>'
       }
       openP(T, h, function (B) {
         [].forEach.call(B.querySelectorAll('[data-fh]'), function (b) { b.onclick = function () { var k = b.dataset.fh, f = FOOD[+k]; if (pay(f[2])) { LIFE.fridge = LIFE.fridge || {}; LIFE.fridge[k] = (LIFE.fridge[k] || 0) + 1; lsave(); toast2(f[1] + ' ' + f[0] + ' muzlatgichga qoʻyiladi 🧊'); openShop(id) } } });
@@ -11548,7 +11548,7 @@
         [].forEach.call(B.querySelectorAll('[data-tire]'), function (b) { b.onclick = function () { var t = LIFE.tire || 0; if (t < 3 && pay(TIREP[t])) { LIFE.tire = t + 1; lsave(); toast2('🛞 ' + LIFE.tire + '/3') } openShop(id0) } });
         [].forEach.call(B.querySelectorAll('[data-exh]'), function (b) { b.onclick = function () { var i = +b.dataset.exh; if (LIFE.exhOwn[i] || pay(HEXH[i][1])) { LIFE.exhOwn[i] = 1; LIFE.exh = i; lsave() } openShop(id0) } });
         [].forEach.call(B.querySelectorAll('[data-r]'), function (b) { b.onclick = function () { var c = HRIMS[+b.dataset.r][0]; if (+b.dataset.r === 0 || LIFE.rimOwn[c] || pay(250)) { LIFE.rimOwn[c] = 1; LIFE.rim = c; lsave(); carLook() } openShop(id) } });
-        [].forEach.call(B.querySelectorAll('[data-en]'), function (b) { b.onclick = function () { var p = 800 * ((LIFE.eng || 0) + 1); if ((LIFE.eng || 0) < 3 && pay(p)) { LIFE.eng = (LIFE.eng || 0) + 1; lsave(); toast2('⚙️ Dvigatel ' + LIFE.eng + '-daraja!') } openShop(id) } });
+        [].forEach.call(B.querySelectorAll('[data-en]'), function (b) { b.onclick = function () { toast2(engBuy().msg); openShop(id) } });
         [].forEach.call(B.querySelectorAll('[data-c]'), function (b) { b.onclick = function () { var c = CARCOL[+b.dataset.c][0]; if (LIFE.carCols[c] || pay(200)) { LIFE.carCols[c] = 1; LIFE.carCol = c; lsave(); carLook() } openShop(id) } });
         [].forEach.call(B.querySelectorAll('[data-u]'), function (b) {
           b.onclick = function () {
@@ -11904,7 +11904,40 @@
     var HEXH = [['Oddiy', 0], ['Sport', 600], ['Olovli', 1500]], TIREP = [900, 1800, 2700];
     ['model', 'models', 'tire', 'exh', 'exhOwn', 'driftBest', 'races'].forEach(function (k) { if (LIFE[k] === undefined) LIFE[k] = { model: 'elektro', models: { elektro: 1 }, tire: 0, exh: 0, exhOwn: { 0: 1 }, driftBest: 0, races: 0 }[k] });
     function evDims() { return EVM[LIFE.model] || EVM.elektro }
-    function evStats() { var M = evDims(), e = 1 + .12 * (LIFE.eng || 0); return { max: M.max * e * (LIFE.turbo ? 1.25 : 1), acc: M.acc * e * (LIFE.turbo ? 1.2 : 1), grip: M.grip * (1 + .1 * (LIFE.tire || 0)) } }
+    /* ===================== DVIGATEL: sotib olish va kuchaytirish =====================
+       LIFE.eng — dvigatel darajasi (0 = zavoddagi oddiy dvigatel). U LIFE bilan birga
+       localStorage'ga saqlanadi (lsave), shuning uchun tezlik oʻyin qayta ochilganda ham qoladi.
+       - 0 → 1: yangi dvigatel sotib olinadi (DVIG.BASE tanga)
+       - keyingi har bir daraja avvalgisidan DVIG.K baravar qimmat (300, 450, 680, 1010 ...)
+       - har daraja: maksimal tezlik +DVIG.SPD, tezlanish +DVIG.ACC (asl qiymatdan) */
+    var DVIG = { MAX: 8, BASE: 300, K: 1.5, SPD: .1, ACC: .15 };
+    function engLvl() { return Math.max(0, Math.min(DVIG.MAX, LIFE.eng || 0)) }
+    /* l-darajadan keyingisiga oʻtish narxi, 10 tangagacha yaxlitlangan */
+    function engPrice(l) { return Math.round(DVIG.BASE * Math.pow(DVIG.K, l) / 10) * 10 }
+    /* l-darajadagi koʻpaytiruvchilar: 1 = oʻzgarishsiz */
+    function engMul(l) { return { max: 1 + DVIG.SPD * l, acc: 1 + DVIG.ACC * l } }
+    function engPct(x) { return Math.round((x - 1) * 100) }
+    /* sotib olish / kuchaytirish: pul tekshiriladi, yechiladi, daraja saqlanadi; natija xabari qaytadi */
+    function engBuy() {
+      var l = engLvl(), p = engPrice(l);
+      if (l >= DVIG.MAX) return { ok: false, msg: '⚙️ Dvigatel allaqachon maksimal darajada' };
+      if (LIFE.cash < p) return { ok: false, msg: '😕 Pul yetmaydi: yana 🪙 ' + (p - LIFE.cash) + ' kerak' };
+      pay(p); LIFE.eng = l + 1; lsave();
+      var m = engMul(LIFE.eng);
+      return { ok: true, msg: (l === 0 ? '⚙️ Yangi dvigatel oʻrnatildi!' : '⚙️ Dvigatel ' + LIFE.eng + '-darajaga koʻtarildi!') + ' Tezlik +' + engPct(m.max) + '%, tezlanish +' + engPct(m.acc) + '%' }
+    }
+    /* garaj va avto salon kartochkasi uchun matnlar: daraja, tezlik qoʻshimchasi, keyingi narx */
+    function engUI() {
+      var l = engLvl(), p = engPrice(l), m = engMul(l), n = engMul(l + 1), base = evDims().max * 3.6, max = l >= DVIG.MAX, poor = LIFE.cash < p;
+      return {
+        title: l ? 'Dvigatel · ' + l + '/' + DVIG.MAX + '-daraja' : 'Dvigatel · oddiy (0-daraja)',
+        sub: (l ? 'Hozir: tezlik +' + engPct(m.max) + '% (+' + Math.round(base * (m.max - 1)) + ' km/soat), tezlanish +' + engPct(m.acc) + '%' : 'Zavoddagi dvigatel, qoʻshimcha yoʻq') +
+          (max ? ' · Eng yuqori daraja' : ' · Keyingisi: tezlik +' + engPct(n.max) + '%, tezlanish +' + engPct(n.acc) + '%'),
+        btn: max ? 'Maksimal' : (poor ? 'Pul yetmaydi · ' : l ? 'Kuchaytirish · ' : 'Sotib olish · ') + '🪙 ' + p,
+        dis: max || poor
+      }
+    }
+    function evStats() { var M = evDims(), E = engMul(engLvl()); return { max: M.max * E.max * (LIFE.turbo ? 1.25 : 1), acc: M.acc * E.acc * (LIFE.turbo ? 1.2 : 1), grip: M.grip * (1 + .1 * (LIFE.tire || 0)) } }
     var EVP = { ind: [], tail: null, flame: null };
     /* kuzov rangi: tanlangan boʻlsa shu, boʻlmasa modelning zavod rangi */
     function evBase() { return LIFE.carCol || (EVM[LIFE.model] || {}).col || '#e9ecef' }
@@ -13270,7 +13303,7 @@
           '<div class="g-odds">' + GRAR.map(function (q) { return '<span style="--rc:' + q[1] + '"><i></i>' + q[0] + '<b>' + q[2] + '%</b></span>' }).join('') + '</div>'
       }
       else if (t === 'tune') {
-        var e = LIFE.eng || 0, ti = LIFE.tire || 0; h = gCard('⚙️', 'Dvigatel · ' + e + '/3', 'Har daraja tezlikni 12% oshiradi', e >= 3 ? 'Maksimal' : '🪙 ' + 800 * (e + 1), e >= 3 || LIFE.cash < 800 * (e + 1), 'data-en="1"') +
+        var e = LIFE.eng || 0, ti = LIFE.tire || 0; h = gCard('⚙️', engUI().title, engUI().sub, engUI().btn, engUI().dis, 'data-en="1"', e > 0) +
           gCard('🛞', 'Shinalar · ' + ti + '/3', 'Burilishda yoʻlni yaxshiroq ushlaydi', ti >= 3 ? 'Maksimal' : '🪙 ' + TIREP[ti], ti >= 3 || LIFE.cash < TIREP[ti], 'data-tire="1"') +
           gCard('🚀', 'Turbo', 'Tezlik va tezlanish oshadi', LIFE.turbo ? '✓ Bor' : '🪙 1500', LIFE.turbo || LIFE.cash < 1500, 'data-u="turbo"', LIFE.turbo) +
           gCard('⚡', 'Nitro', 'Shift (telefonda ⚡) — bir necha soniya juda tez! Keyin oʻzi toʻladi', LIFE.nitro ? '✓ Bor' : '🪙 1200', LIFE.nitro || LIFE.cash < 1200, 'data-u="nitro"', LIFE.nitro) +
@@ -13303,7 +13336,7 @@
       on('[data-sk]', function (b) { GAR.pv = +b.dataset.sk; applySkin(); garUI() });
       on('[data-eq]', function () { var i = GAR.pv != null ? GAR.pv : LIFE.skin; if (i === 0 || LIFE.skins[i]) { LIFE.skin = i; GAR.pv = null; lsave(); applySkin(); garToast('✨ ' + GSK[i].n); dTone('triangle', 784, 1175, .18, .06) } garUI() });
       on('[data-box]', function () { garBox() });
-      on('[data-en]', function () { var e = LIFE.eng || 0; if (e < 3 && pay(800 * (e + 1))) { LIFE.eng = e + 1; lsave(); garToast('⚙️ Dvigatel ' + LIFE.eng + '-daraja!'); garRev() } garUI() });
+      on('[data-en]', function () { var r = engBuy(); garToast(r.msg); if (r.ok) garRev(); garUI() });
       on('[data-tire]', function () { var t = LIFE.tire || 0; if (t < 3 && pay(TIREP[t])) { LIFE.tire = t + 1; lsave(); garToast('🛞 Shinalar ' + LIFE.tire + '/3') } garUI() });
       on('[data-u]', function (b) {
         var u = b.dataset.u; if (u === 'turbo') { if (!LIFE.turbo && pay(1500)) { LIFE.turbo = 1; garToast('🚀 Turbo oʻrnatildi!'); garRev() } } else if (u === 'nitro') { if (!LIFE.nitro && pay(1200)) { LIFE.nitro = 1; garToast('⚡ Nitro oʻrnatildi! Haydaganda Shift') } }
