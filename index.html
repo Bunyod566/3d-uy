@@ -16455,6 +16455,8 @@
       function bbDir() { var a = Math.atan2(PK.rim.x - cx, PK.rim.z - cz) + SP.yaw; return { x: Math.sin(a), z: Math.cos(a) } }
       function bbHud() { $('spTop').innerHTML = '🏀 Ochko: <b>' + SP.sc + '</b> · Toʻp: <b>' + SP.n + '</b> · Rekord: <b>' + (LIFE.bbBest || 0) + '</b>' }
       function bbStep(dt) {
+        /* oʻyin tugagan: natija oynasi ochiq turganda kadr yangilanmaydi (aks holda tugash qayta-qayta chaqirilib, mukofot cheksiz berilardi) */
+        if (SP.ph === 'over') return;
         var b = SP.ball;
         if (SP.ph === 'aim') {
           var tr = (K('right') ? 1 : 0) - (K('left') ? 1 : 0); SP.yaw = Math.max(-.3, Math.min(.3, SP.yaw - tr * dt * .5)); ch.rotation.y = Math.atan2(PK.rim.x - cx, PK.rim.z - cz) + SP.yaw; bbHold();
@@ -16474,6 +16476,7 @@
         b.v.set(f.x * Math.cos(th) * v, Math.sin(th) * v, f.z * Math.cos(th) * v); SP.ph = 'fly'; SP.t = 0; SP.scored = false; pwShow(false); sfx(300, 500, .1, .04, 'triangle')
       }
       function bbOver() {
+        if (SP.ph === 'over') return; SP.ph = 'over'; /* mukofot faqat bir marta beriladi */
         var coins = SP.sc * 3 + (SP.made >= 8 ? 40 : 0), rec = SP.sc > (LIFE.bbBest || 0); if (rec) LIFE.bbBest = SP.sc; LIFE.st.bb = (LIFE.st.bb || 0) + SP.made; if (coins) earn(coins, '🏀'); else lsave();
         spEnd(rec ? '🏆 Yangi rekord!' : '🏀 Oʻyin tugadi', '<p>' + SP.made + '/10 ta tushdi · <b>' + SP.sc + '</b> ochko</p><p>Mukofot: 🪙 ' + coins + '</p>', bbStart)
       }
@@ -16494,6 +16497,8 @@
         var B = t > .4 && s ? PHY.box(x - .95, .2 + .25 + t * .35 - .3, PK.gz + .35, x + .95, .2 + .25 + t * .35 + .3, PK.gz + .65, .35) : PHY.box(x - .45, .2, PK.gz + .35, x + .45, 2.05, PK.gz + .65, .35); B.on = function () { SP.gkHit = true }; return B
       }
       function penStep(dt) {
+        /* oʻyin tugagan: natija oynasi ochiq turganda kadr yangilanmaydi (aks holda tugash qayta-qayta chaqirilib, mukofot cheksiz berilardi) */
+        if (SP.ph === 'over') return;
         var b = SP.ball, gz = PK.gz; SP.mark.visible = SP.ph === 'aim';
         if (SP.ph === 'aim') {
           var ix = (K('right') ? 1 : 0) - (K('left') ? 1 : 0), iy = (K('up') ? 1 : 0) - (K('down') ? 1 : 0); SP.tx = Math.max(-2.3, Math.min(2.3, SP.tx + ix * dt * 2.6)); SP.ty = Math.max(.35, Math.min(2.05, SP.ty + iy * dt * 2)); SP.mark.position.set(PK.fx + SP.tx, SP.ty, gz + .02);
@@ -16520,6 +16525,7 @@
         SP.dive = { t: 0, delay: .12 + Math.random() * .08, s: side, x0: PK.gk.position.x, tx: PK.fx + side * 1.9 }
       }
       function penOver() {
+        if (SP.ph === 'over') return; SP.ph = 'over'; /* mukofot faqat bir marta beriladi */
         var coins = SP.goals * 8 + (SP.goals === 5 ? 30 : 0); LIFE.st.goals = (LIFE.st.goals || 0) + SP.goals; if (SP.mark && SP.mark.parent) scene.remove(SP.mark); if (coins) earn(coins, '⚽'); else lsave();
         spEnd(SP.goals >= 4 ? '🏆 Zoʻr penaltichi!' : '⚽ Penalti tugadi', '<p>5 tadan <b>' + SP.goals + '</b> ta gol</p><p>Mukofot: 🪙 ' + coins + '</p>', function () { scene.add(SP.mark); penStart() })
       }
