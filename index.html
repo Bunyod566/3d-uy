@@ -17692,8 +17692,7 @@ var VERS=[
  {t:'Yangi mashinalar va dvigatel',a:['4 ta yangi mashina: Muskul-kar, Shahar SUV, Elektro krossover, Retro Turbo','Dvigatelni sotib olish va 8 darajagacha kuchaytirish','Penalti va basketbolda cheksiz tanga xatosi tuzatildi','Versiyalar tarixi — shu sahifa']}
 ];
 var css=document.createElement('style');css.textContent=
- '.hc.vers{grid-column:1/-1;min-height:110px;background:linear-gradient(135deg,#2b3a67,#4a3f8f);color:#fff;box-shadow:inset 0 -7px 0 #241d52,0 18px 40px rgba(0,0,0,.32)}'+
- '.hc.vers b{font-size:1.5rem}'+
+ '.langs button.verB{background:linear-gradient(135deg,#4a3f8f,#6a4fc8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 -3px 0 #2f2770;cursor:pointer}.langs button.verB:hover{filter:brightness(1.15)}'+
  '#verBox{position:fixed;inset:0;z-index:9998;display:none;flex-direction:column;background:linear-gradient(160deg,#16203a,#2a2150);color:#eef2f8;font-family:Nunito,system-ui,sans-serif}#verBox.on{display:flex}'+
  '#verBar{flex:0 0 auto;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px calc(14px + env(safe-area-inset-left,0px));background:rgba(0,0,0,.25)}'+
  '#verBar h2{margin:0;font:800 1.3rem Nunito,system-ui,sans-serif}'+
@@ -17720,8 +17719,9 @@ function closeVers(){box.classList.remove('on')}
 document.getElementById('verBack').onclick=closeVers;
 /* Esc: avval birinchi versiya oynasi yopiladi, keyin versiyalar roʻyxati */
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&box.classList.contains('on')){var v1=document.getElementById('v1Box');if(!(v1&&v1.classList.contains('on')))closeVers()}});
-var cards=document.querySelector('.h-cards');if(cards){var b=document.createElement('button');b.className='hc vers';b.id='goVers';
- b.innerHTML='<span class="e">📜</span><b>Versiyalar</b><span>Oʻyin qanday oʻsib borganini koʻr.</span>';b.onclick=openVers;cards.appendChild(b)}
+/* tugma bosh sahifaning tepasida, til tugmalari yonida — darrov koʻrinadi */
+var langs=document.querySelector('.langs');if(langs){var b=document.createElement('button');b.type='button';b.className='verB';b.id='goVers';b.title='Oʻyin qanday oʻsib borganini koʻr.';
+ b.innerHTML='<span aria-hidden="true">📜</span> <span>Versiyalar</span>';b.onclick=openVers;langs.appendChild(b)}
 window.openVers=openVers;
 })();
 
