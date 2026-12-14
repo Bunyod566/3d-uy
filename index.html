@@ -17688,7 +17688,8 @@ var VERS=[
  {t:'Orzu AI',a:['Liquid Glass «Boshlash» tugmasi animatsiyasi','Jangchilar 3D: yangi qurollar va dizayn, Esc → «Oʻyinchilar» roʻyxati','Nishonga olish — sichqonchaning oʻng tugmasi','Jihozlarni 360° aylantirish','Orzu AI — xabarlaringga javob beradigan sunʼiy intellekt, doʻstlaring nomidan ham']},
  {t:'Eshiklar va yangi podyezdlar',a:['Orzu AI erkinroq','Uyda eshiklar va qulflash','Telefonda tugmalar tuzatildi','Kvartiralar va podyezdlar dizayni yangilandi']},
  {t:'Birinchi versiya bosh sahifada',a:['Sentyabrdagi birinchi versiya bosh sahifada, oʻzgarishsiz','Sayt internetda: 3d-uy.vercel.app']},
- {t:'Yangi mashinalar va dvigatel',a:['4 ta yangi mashina: Muskul-kar, Shahar SUV, Elektro krossover, Retro Turbo','Dvigatelni sotib olish va 8 darajagacha kuchaytirish','Penalti va basketbolda cheksiz tanga xatosi tuzatildi','Versiyalar tarixi — shu sahifa']}
+ {t:'Yangi mashinalar va dvigatel',a:['4 ta yangi mashina: Muskul-kar, Shahar SUV, Elektro krossover, Retro Turbo','Dvigatelni sotib olish va 8 darajagacha kuchaytirish','Penalti va basketbolda cheksiz tanga xatosi tuzatildi','Versiyalar tarixi — shu sahifa']},
+ {t:'Versiyalarni oʻynash',a:['Versiyalar roʻyxatida rasmlar','«Oʻynash» tugmasi: eski versiyani ochib oʻynasa boʻladi','Eski versiyalar hozirgi uying va tangalaringga tegmaydi','«Versiyalar» tugmasi bosh sahifaning tepasida','Bosh sahifadagi «Birinchi versiya» tugmasi oʻrniga — Versiyalar oynasi','Sayt yangi manzilda: 3d-uy.vercel.app']}
 ];
 var css=document.createElement('style');css.textContent=
  '.langs button.verB{background:linear-gradient(135deg,#4a3f8f,#6a4fc8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 -3px 0 #2f2770;cursor:pointer}.langs button.verB:hover{filter:brightness(1.15)}'+
@@ -17717,7 +17718,7 @@ box.innerHTML='<div id="verBar"><button id="verBack">← Ortga</button><h2>📜 
 var list=box.querySelector('#verList');
 /* har bir versiya: raqam, sarlavha, ostida nima qoʻshilgani */
 /* versiyalar/vN.html fayli bor versiyalar (4–6-versiyalar fayli saqlanmagan) */
-var FILE={2:1,3:1,7:1,8:1,9:1,10:1,11:1,12:1,13:1,14:1,15:1};
+var FILE={2:1,3:1,7:1,8:1,9:1,10:1,11:1,12:1,13:1,14:1,15:1,16:1};
 function canPlay(n){return n===1?!!window.openV1:n===VERS.length||!!FILE[n]}
 function playVer(n){if(n===1){window.openV1();return}if(n===VERS.length){closeVers();return}openOld(n)}
 VERS.forEach(function(v,i){
