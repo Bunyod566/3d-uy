@@ -13658,12 +13658,63 @@
     function accLoad(o) { ACC_KEYS.forEach(function (k) { try { if (o && o[k] != null) localStorage.setItem(k, o[k]); else localStorage.removeItem(k) } catch (e) { } }) }
     function accUser() { var s = accSess(), d = accDB(); return s && d.users[s] ? d.users[s] : null }
     /* hozirgi oʻyinni akkauntga yozib qoʻyish */
-    function accSync() { if (window.__accSwitch) return; var s = accSess(); if (!s) return; try { lsave(); save() } catch (e) { } var d = accDB(); if (!d.users[s]) return; d.users[s].data = accSnap(); d.users[s].seen = Date.now(); accSaveDB(d) }
+    function accSync() { if (window.__accSwitch) return; var s = accSess(); if (!s) return; try { lsave(); save() } catch (e) { } var d = accDB(); if (!d.users[s]) return; d.users[s].data = accSnap(); d.users[s].seen = Date.now(); accSaveDB(d); if (window.__clReady) clPush(true); else clPull().catch(function () { }) }
     async function accHash(salt, pw) {
       var t = salt + '|' + pw; try { if (window.crypto && crypto.subtle) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return 's2:' + Array.from(new Uint8Array(b)).map(function (x) { return (x < 16 ? '0' : '') + x.toString(16) }).join('') } } catch (e) { }
       var h1 = 0x811c9dc5, h2 = 0x1234567; for (var r = 0; r < 2000; r++)for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ (c + r), 2246822519) >>> 0 } return 'f1:' + h1.toString(16) + h2.toString(16)
     }
     function accSwitchTo(data, sess) { window.__accSwitch = true; accLoad(data); try { if (sess) localStorage.setItem('uy3d-session', sess); else localStorage.removeItem('uy3d-session') } catch (e) { } setTimeout(function () { location.reload() }, 650) }
+    /* ===== BULUT AKKAUNT (Firebase) ===== */
+    var FB_KEY = ''; /* shu yerga Firebase Web API Key yoziladi */
+    var CL_DB = 'https://d-uy-37f52-default-rtdb.europe-west1.firebasedatabase.app', clLast = '';
+    function clGet() { try { return JSON.parse(localStorage.getItem('uy3d-cloud') || 'null') } catch (e) { return null } }
+    function clSet(s) { try { if (s) localStorage.setItem('uy3d-cloud', JSON.stringify(s)); else localStorage.removeItem('uy3d-cloud') } catch (e) { } }
+    function clOn(k) { var s = clGet(); return !!(FB_KEY && s && s.k === k) }
+    async function clReq(url, body, method, keep) {
+      var o = { method: method || (body ? 'POST' : 'GET') }; if (body) { o.body = JSON.stringify(body); o.headers = { 'Content-Type': 'application/json' }; if (keep && o.body.length < 20000) o.keepalive = true }
+      var r = await fetch(url, o), j = await r.json(); if (!r.ok) throw new Error((j.error && (j.error.message || j.error)) || r.status); return j
+    }
+    function clAuth(act, body) { body.returnSecureToken = true; return clReq('https://identitytoolkit.googleapis.com/v1/accounts:' + act + '?key=' + FB_KEY, body) }
+    function clUrl(p, tok) { return CL_DB + '/' + p + '.json' + (tok ? '?auth=' + tok : '') }
+    function clKeep(j, k) { clSet({ k: k, uid: j.localId, id: j.idToken, rt: j.refreshToken, exp: Date.now() + 3300000 }) }
+    async function clToken() { var s = clGet(); if (Date.now() > s.exp) { var j = await clReq('https://securetoken.googleapis.com/v1/token?key=' + FB_KEY, { grant_type: 'refresh_token', refresh_token: s.rt }); s.id = j.id_token; s.rt = j.refresh_token; s.exp = Date.now() + 3300000; clSet(s) } return s }
+    async function clNK(k) { return (await accHash('name', k)).slice(3, 43) }
+    async function clFind(k) { return clReq(clUrl('names/' + await clNK(k))) }
+    function clPw(p) { return '3duy:' + p }
+    async function clSignIn(k, p) { var m = await clFind(k); return clAuth('signInWithPassword', { email: m.mail, password: clPw(p) }) }
+    async function clRegister(k, p) {
+      var mail = 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '@3duy.app', j = await clAuth('signUp', { email: mail, password: clPw(p) });
+      try { await clReq(clUrl('names/' + await clNK(k), j.idToken), { uid: j.localId, mail: mail }, 'PUT') } catch (e) { await clAuth('delete', { idToken: j.idToken }); throw e }
+      clKeep(j, k); window.__clReady = true
+    }
+    async function clPush(keep) {
+      var k = accSess(), u = accUser(); if (!u || !window.__clReady || !clOn(k)) return;
+      var b = { name: u.name, pic: u.pic || '', created: u.created, data: u.data || {} }, str = JSON.stringify(b); if (str === clLast) return;
+      try { var t = await clToken(); b.t = Date.now(); await clReq(clUrl('users/' + t.uid, t.id), b, 'PUT', keep); clLast = str; var d = accDB(); if (d.users[k]) { d.users[k].cts = b.t; accSaveDB(d) } } catch (e) { }
+    }
+    async function clPull() {
+      var k = accSess(), u = accUser(); if (!u || !clOn(k)) return;
+      var t = await clToken(), r = await clReq(clUrl('users/' + t.uid, t.id));
+      if (r && r.t > (u.cts || 0)) {
+        var d = accDB(), x = d.users[k], nk = r.name.toLowerCase(); x.name = r.name; x.pic = r.pic; x.data = r.data || {}; x.cts = r.t;
+        if (nk !== k) { d.users[nk] = x; delete d.users[k]; t.k = nk; clSet(t) }
+        try { localStorage.setItem('uy3d-acc', JSON.stringify(d)) } catch (e) { } accSwitchTo(x.data, nk); return
+      }
+      window.__clReady = true
+    }
+    async function clLogin(n, k, p) {
+      accSync(); await clPush();
+      var m = await clFind(k), d = accDB(), u = d.users[k], ok = u && await accHash(u.salt, p) === u.hash;
+      if (!m) { if (!u) return ['Bunday akkaunt topilmadi', 'acN']; if (!ok) return ['Parol notoʻgʻri', 'acP']; await clRegister(k, p); await clNow(u); accSaveDB(d); return }
+      var j; try { j = await clSignIn(k, p) } catch (e) { if (/INVALID|PASSWORD/.test(e.message)) return ['Parol notoʻgʻri', 'acP']; throw e }
+      var r = await clReq(clUrl('users/' + j.localId, j.idToken)); clKeep(j, k); window.__clReady = true;
+      var salt = Math.random().toString(36).slice(2), x = u || { name: n, created: Date.now(), data: {} };
+      if (r) { x.name = r.name; x.pic = r.pic; x.created = r.created; x.data = r.data || {}; x.cts = r.t }
+      x.salt = salt; x.hash = await accHash(salt, p); x.seen = Date.now(); d = accDB(); d.users[k] = x; accSaveDB(d)
+    }
+    async function clNow(u) { var t = await clToken(), at = Date.now(); await clReq(clUrl('users/' + t.uid, t.id), { name: u.name, pic: u.pic || '', created: u.created, data: u.data || {}, t: at }, 'PUT'); u.cts = at }
+    async function clRename(k, nk) { var t = await clToken(), m = await clFind(k); await clReq(clUrl('names/' + await clNK(nk), t.id), { uid: t.uid, mail: m.mail }, 'PUT'); await clReq(clUrl('names/' + await clNK(k), t.id), null, 'DELETE'); t.k = nk; clSet(t) }
+    async function clDelete(k, p) { var j = await clSignIn(k, p); window.__clReady = false; await clReq(clUrl('users/' + j.localId, j.idToken), null, 'DELETE'); await clReq(clUrl('names/' + await clNK(k), j.idToken), null, 'DELETE'); await clAuth('delete', { idToken: j.idToken }); clSet(null) }
     /* oynacha */
     var accEl = document.createElement('div'); accEl.id = 'acc'; accEl.setAttribute('role', 'dialog'); accEl.setAttribute('aria-modal', 'true'); accEl.setAttribute('aria-labelledby', 'accT'); accEl.innerHTML = '<form class="ac-box" id="accF" novalidate></form>'; document.body.appendChild(accEl); var accMode = 'reg';
     function accEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -13672,13 +13723,13 @@
       var F = document.getElementById('accF'), u = accUser(), h = '<button type="button" class="ac-x" id="accX" aria-label="Yopish">✕</button>';
       if (u && accPg) { h += accPage(u) } else if (u) {
         var L = {}; try { L = JSON.parse((u.data || {})['uy3d-life'] || '{}') || {} } catch (e) { } var nsk = Object.keys(L.skins || {}).length;
-        h += accAvBox(u) + '<h2 id="accT">' + accEsc(u.name) + '</h2><p class="ac-sub">Shu qurilmada saqlangan akkaunt · ' + new Date(u.created).toLocaleDateString() + ' dan beri</p>' +
+        h += accAvBox(u) + '<h2 id="accT">' + accEsc(u.name) + '</h2><p class="ac-sub">' + (clOn(accSess()) ? '☁️ Bulutdagi akkaunt' : 'Faqat shu qurilmada (bulutga oʻtkazish: chiqib, qayta kir)') + ' · ' + new Date(u.created).toLocaleDateString() + ' dan beri</p>' +
           '<div class="ac-st"><div><small>Tanga</small><b>🪙 ' + (typeof LIFE !== 'undefined' ? LIFE.cash : L.cash || 0) + '</b></div><div><small>Naqshlar</small><b>✨ ' + (typeof LIFE !== 'undefined' ? Object.keys(LIFE.skins || {}).length : nsk) + '</b></div><div><small>Kunlik sovgʻa</small><b>🎁 ' + ((typeof LIFE !== 'undefined' && LIFE.dr && LIFE.dr.streak) || 0) + '-kun</b></div></div>' +
           '<p class="ac-note">✅ Oʻyin seni eslab qoladi: keyingi safar ochganingda ham shu akkauntda boʻlasan, progressing saqlanadi.</p>' + accMgmt() + '<button type="button" class="ac-go ac-out" id="accOut">🚪 Akkauntdan chiqish</button>'
       }
       else if (accMode === 'reg') {
         h += '<div class="ac-av">👤</div><h2 id="accT">Akkaunt yaratish</h2><p class="ac-sub">Oʻyindagi isming va parol oʻyl. Uylaring, tangalaring va naqshlaring shu akkauntga saqlanadi.</p>' +
-        accField('acN', 'Oʻyindagi isming (username)', 'text', 'masalan: Ali yoki Ali_2015', 'username') + accField('acP', 'Parol', 'password', 'kamida 4 ta belgi', 'new-password') + accField('acP2', 'Parolni takrorla', 'password', 'yana bir marta', 'new-password') +
+        accField('acN', 'Oʻyindagi isming (username)', 'text', 'masalan: Ali yoki Ali_2015', 'username') + accField('acP', 'Parol', 'password', 'kamida 6 ta belgi', 'new-password') + accField('acP2', 'Parolni takrorla', 'password', 'yana bir marta', 'new-password') +
         '<p class="ac-err" id="acE" role="alert"></p><button type="submit" class="ac-go">✨ Akkaunt yaratish</button><p class="ac-sw">Akkauntingiz bormi? <a href="#" id="accSw">Kirish</a></p>'
       }
       else {
@@ -13700,15 +13751,17 @@
         var p2 = document.getElementById('acP2').value;
         if (n.length < 3) return accErr('Ism kamida 3 ta harfdan iborat boʻlsin', 'acN'); if (!accNameOk(n)) return accErr('Ismda faqat harflar, raqamlar, probel va _ boʻlsin', 'acN');
         if (d.users[k]) return accErr('Bu ism band 😕 Boshqasini tanla yoki «Kirish» ni bos', 'acN'); if (p.length < 4) return accErr('Parol kamida 4 ta belgidan iborat boʻlsin', 'acP'); if (p !== p2) return accErr('Parollar bir xil emas', 'acP2');
+        if (FB_KEY) { if (p.length < 6) return accErr('Parol kamida 6 ta belgidan iborat boʻlsin', 'acP'); if (await clFind(k)) return accErr('Bu ism band 😕 Boshqasini tanla yoki «Kirish» ni bos', 'acN'); await clRegister(k, p) }
         var salt = Math.random().toString(36).slice(2) + Date.now().toString(36), hash = await accHash(salt, p); try { localStorage.setItem('jang-nick', n) } catch (er) { } try { lsave(); save() } catch (er) { }
         d.users[k] = { name: n, salt: salt, hash: hash, created: Date.now(), seen: Date.now(), data: accSnap() }; if (!accSaveDB(d)) return accErr('Saqlab boʻlmadi — brauzer xotirasi toʻla'); try { localStorage.setItem('uy3d-session', k) } catch (er) { }
-        accUI(); accDraw(); accWelcome('🎉 Akkaunt yaratildi! Xush kelibsan, ' + n + '!'); return
+        await clPush(); accUI(); accDraw(); accWelcome('🎉 Akkaunt yaratildi! Xush kelibsan, ' + n + '!'); return
       }
-      var u = d.users[k]; if (!n) return accErr('Ismingni yoz', 'acN'); if (!u) return accErr('Bunday akkaunt topilmadi', 'acN'); if (!p) return accErr('Parolni yoz', 'acP');
+      if (!n) return accErr('Ismingni yoz', 'acN'); if (FB_KEY && p) { var ce = await clLogin(n, k, p); if (ce) return accErr(ce[0], ce[1]); d = accDB() }
+      var u = d.users[k]; if (!u) return accErr('Bunday akkaunt topilmadi', 'acN'); if (!p) return accErr('Parolni yoz', 'acP');
       if (await accHash(u.salt, p) !== u.hash) return accErr('Parol notoʻgʻri', 'acP'); if (accSess() === k) { accUI(); accDraw(); return }
       accSync(); if (!accSess()) { try { lsave(); save() } catch (er) { } d = accDB(); d.guest = accSnap(); accSaveDB(d) } accWelcome('👋 Salom, ' + u.name + '! Oʻyining yuklanmoqda…'); accSwitchTo(u.data || {}, k)
     }
-    function accLogout() { accSync(); var d = accDB(); accWelcome('👋 Xayr! Akkauntdan chiqilmoqda…'); accSwitchTo(d.guest || {}, '') }
+    async function accLogout() { accSync(); await Promise.race([clPush(), new Promise(function (r) { setTimeout(r, 4000) })]); window.__clReady = false; clSet(null); var d = accDB(); accWelcome('👋 Xayr! Akkauntdan chiqilmoqda…'); accSwitchTo(d.guest || {}, '') }
     function accWelcome(t) { var w = document.getElementById('acW'); if (!w) { w = document.createElement('div'); w.id = 'acW'; document.body.appendChild(w) } w.textContent = t; w.classList.remove('on'); void w.offsetWidth; w.classList.add('on');[659, 784, 988].forEach(function (f, i) { setTimeout(function () { dTone('triangle', f, f, .15, .05) }, i * 90) }) }
     document.getElementById('accF').addEventListener('submit', accSubmit); accEl.addEventListener('click', function (e) { if (e.target === accEl) accClose() });
     window.addEventListener('keydown', function (e) { if (!accEl.classList.contains('show')) return; if (e.key === 'Escape') { e.preventDefault(); accClose() } e.stopImmediatePropagation() }, true);
@@ -13720,7 +13773,7 @@
     (function () {
       var hb = document.createElement('button'); hb.id = 'acHome'; hb.className = 'ac-hb'; hb.onclick = function () { accOpen() }; var hin = document.querySelector('#home .h-in'); if (hin) { hin.insertBefore(hb, hin.firstChild); var hl = document.createElement('p'); hl.id = 'acHello'; hl.className = 'ac-hello'; var h1 = hin.querySelector('h1'); if (h1) h1.parentNode.insertBefore(hl, h1.nextSibling) }
       var lb = document.createElement('button'); lb.id = 'lhAcc'; lb.className = 'lh-b'; lb.title = 'Akkaunt'; lb.onclick = function (e) { accOpen(); if (e.detail > 0) lb.blur() }; var lm = document.getElementById('lhMe'); if (lm) lm.parentNode.insertBefore(lb, lm.nextSibling);
-      var s = accSess(); if (s && !accDB().users[s]) { try { localStorage.removeItem('uy3d-session') } catch (e) { } } accUI();
+      var s = accSess(); if (s && !accDB().users[s]) { try { localStorage.removeItem('uy3d-session') } catch (e) { } } accUI(); clPull().catch(function () { });
       setInterval(accSync, 20000); window.addEventListener('pagehide', accSync); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') accSync() })
     })();
 
@@ -13732,7 +13785,7 @@
     function accPage(u) {
       var h = '<button type="button" class="ac-back" id="accBk">← Profilga qaytish</button>';
       if (accPg === 'name') h += accAvBox(u) + '<h2 id="accT">Ismni oʻzgartirish</h2><p class="ac-sub">Yangi isming oʻyinda va Jangchilar 3D da koʻrinadi.</p>' + accField('acN', 'Yangi ism (username)', 'text', u.name, 'username') + '<p class="ac-err" id="acE" role="alert"></p><button type="submit" class="ac-go">💾 Saqlash</button>';
-      else if (accPg === 'pass') h += accAvBox(u) + '<h2 id="accT">Parolni oʻzgartirish</h2><p class="ac-sub">Avval hozirgi parolingni yoz, keyin yangisini.</p>' + accField('acP0', 'Hozirgi parol', 'password', 'hozirgi parol', 'current-password') + accField('acP', 'Yangi parol', 'password', 'kamida 4 ta belgi', 'new-password') + accField('acP2', 'Yangi parolni takrorla', 'password', 'yana bir marta', 'new-password') + '<p class="ac-err" id="acE" role="alert"></p><button type="submit" class="ac-go">🔑 Parolni saqlash</button>';
+      else if (accPg === 'pass') h += accAvBox(u) + '<h2 id="accT">Parolni oʻzgartirish</h2><p class="ac-sub">Avval hozirgi parolingni yoz, keyin yangisini.</p>' + accField('acP0', 'Hozirgi parol', 'password', 'hozirgi parol', 'current-password') + accField('acP', 'Yangi parol', 'password', 'kamida 6 ta belgi', 'new-password') + accField('acP2', 'Yangi parolni takrorla', 'password', 'yana bir marta', 'new-password') + '<p class="ac-err" id="acE" role="alert"></p><button type="submit" class="ac-go">🔑 Parolni saqlash</button>';
       else if (accPg === 'pic') {
         var cur = accPicNew != null ? accPicNew : (u.pic || ''), pv = { name: u.name, pic: cur };
         h += '<div id="acPv">' + accAvBox(pv, 'big') + '</div><h2 id="accT">Rasmni oʻzgartirish</h2><div class="ac-tabs" role="tablist">' + [['emoji', '😀 Belgilar'], ['url', '🔗 Rasm havolasi'], ['file', '💻 Kompyuterdan']].map(function (t) { return '<button type="button" role="tab" aria-selected="' + (accPicTab === t[0]) + '" class="' + (accPicTab === t[0] ? 'on' : '') + '" data-pt="' + t[0] + '">' + t[1] + '</button>' }).join('') + '</div>';
@@ -13760,17 +13813,18 @@
       var d = accDB(), k = accSess(), u = d.users[k]; if (!u) return;
       if (accPg === 'name') {
         var n = (document.getElementById('acN').value || '').replace(/\s+/g, ' ').trim(), nk = n.toLowerCase(); if (n.length < 3) return accErr('Ism kamida 3 ta harfdan iborat boʻlsin', 'acN'); if (!accNameOk(n)) return accErr('Ismda faqat harflar, raqamlar, probel va _ boʻlsin', 'acN');
-        if (nk !== k && d.users[nk]) return accErr('Bu ism band 😕 Boshqasini tanla', 'acN'); accSync(); d = accDB(); u = d.users[k]; u.name = n; if (nk !== k) { d.users[nk] = u; delete d.users[k]; try { localStorage.setItem('uy3d-session', nk) } catch (e) { } }
+        if (nk !== k && d.users[nk]) return accErr('Bu ism band 😕 Boshqasini tanla', 'acN'); accSync(); if (nk !== k && clOn(k)) { try { await clRename(k, nk) } catch (e) { return accErr('Bu ism band yoki internet yoʻq', 'acN') } } d = accDB(); u = d.users[k]; u.name = n; if (nk !== k) { d.users[nk] = u; delete d.users[k]; try { localStorage.setItem('uy3d-session', nk) } catch (e) { } }
         try { localStorage.setItem('jang-nick', n) } catch (e) { } if (u.data) u.data['jang-nick'] = n; try { localStorage.setItem('uy3d-acc', JSON.stringify(d)) } catch (e) { return accErr('Saqlab boʻlmadi') } accPg = null; accUI(); accDraw(); accWelcome('✏️ Isming oʻzgardi: ' + n); return
       }
       if (accPg === 'pass') {
         var p0 = document.getElementById('acP0').value, p = document.getElementById('acP').value, p2 = document.getElementById('acP2').value; if (!p0) return accErr('Hozirgi parolni yoz', 'acP0'); if (await accHash(u.salt, p0) !== u.hash) return accErr('Hozirgi parol notoʻgʻri', 'acP0');
-        if (p.length < 4) return accErr('Yangi parol kamida 4 ta belgidan iborat boʻlsin', 'acP'); if (p !== p2) return accErr('Yangi parollar bir xil emas', 'acP2'); u.salt = Math.random().toString(36).slice(2) + Date.now().toString(36); u.hash = await accHash(u.salt, p); accSaveDB(d); accPg = null; accDraw(); accWelcome('🔑 Parol oʻzgardi'); return
+        if (clOn(k) && p.length >= 6 && p === p2) { var j = await clSignIn(k, p0); clKeep(await clAuth('update', { idToken: j.idToken, password: clPw(p) }), k) }
+        if (p.length < 6) return accErr('Yangi parol kamida 6 ta belgidan iborat boʻlsin', 'acP'); if (p !== p2) return accErr('Yangi parollar bir xil emas', 'acP2'); u.salt = Math.random().toString(36).slice(2) + Date.now().toString(36); u.hash = await accHash(u.salt, p); accSaveDB(d); accPg = null; accDraw(); accWelcome('🔑 Parol oʻzgardi'); return
       }
       if (accPg === 'pic') { if (accPicNew == null) return accErr(accPicTab === 'file' ? 'Avval rasm tanla' : accPicTab === 'url' ? 'Havolani yozib «Koʻrib chiqish» ni bos' : 'Belgilardan birini tanla'); u.pic = accPicNew; if (!accSaveDB(d)) return accErr('Rasm juda katta — boshqasini tanla'); accPg = null; accPicNew = null; accUI(); accDraw(); accWelcome(u.pic ? '🖼️ Rasm saqlandi' : 'Rasm olib tashlandi'); return }
       if (accPg === 'del') {
         var pd = document.getElementById('acP0').value; if (!pd) return accErr('Parolingni yoz', 'acP0'); if (await accHash(u.salt, pd) !== u.hash) return accErr('Parol notoʻgʻri', 'acP0');
-        var nm = u.name; delete d.users[k]; try { localStorage.setItem('uy3d-acc', JSON.stringify(d)) } catch (e) { } accPg = null; accWelcome('🗑️ «' + nm + '» akkaunti oʻchirildi'); accSwitchTo(d.guest || {}, '')
+        var nm = u.name; if (clOn(k)) await clDelete(k, pd); delete d.users[k]; try { localStorage.setItem('uy3d-acc', JSON.stringify(d)) } catch (e) { } accPg = null; accWelcome('🗑️ «' + nm + '» akkaunti oʻchirildi'); accSwitchTo(d.guest || {}, '')
       }
     }
 
