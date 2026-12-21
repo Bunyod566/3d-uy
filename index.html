@@ -10662,6 +10662,30 @@
       o.off = CRW / 2 + 1.4; o.t = chs(i, j, 240 + k) * 4 * (CS - 2 * o.off); o.dir = chs(i, j, 250 + k) < .5 ? 1 : -1; o.sp = 1 + chs(i, j, 260 + k) * .7; o.ph = k * 2; o.ox = o.oz = o.px = o.pz = 0; o.hop = 0; scene.add(g); cityPeds.push(o); return o
     }
     /* bitta mavze */
+    /* ===================== SVETOFORLAR: qizil 20 soniya, qizilda oʻtsang 100 tanga jarima ===================== */
+    var TLON = ['#ff2a2a', '#ffd21f', '#2cff6a'], TLDIM = ['#3b1010', '#3b300f', '#0f3b1c'], TL = { t: 0, st: [-1, -1], fine: 100, cool: 0, pv: null };
+    function tlTex(s) { var c = document.createElement('canvas'); c.width = 64; c.height = 160; var g = c.getContext('2d'); g.fillStyle = '#15171b'; g.fillRect(0, 0, 64, 160); for (var k = 0; k < 3; k++) { g.beginPath(); g.arc(32, 34 + k * 46, 17, 0, 6.2832); g.fillStyle = k === s ? TLON[k] : TLDIM[k]; g.fill() } return new THREE.CanvasTexture(c) }
+    TL.tex = [0, 1, 2].map(tlTex);
+    TL.mat = [0, 1].map(function () { return new THREE.MeshBasicMaterial({ map: TL.tex[0], side: THREE.DoubleSide }) });
+    TL.pole = mat('#2b2f36'); TL.gp = new THREE.CylinderGeometry(.09, .11, 5, 8); TL.gp.translate(0, 2.5, 0); TL.gh = new THREE.PlaneGeometry(.64, 1.6);
+    /* a=0: shimol-janub yoʻnalishi, a=1: gʻarb-sharq. Yashil 17 s, sariq 3 s, qizil 20 s (davr 40 s) */
+    function tlState(a, T) { var u = a ? (T + 20) % 40 : T; return u < 17 ? 2 : u < 20 ? 1 : 0 }
+    function tlMake(G, nx, nz, circ) {
+      [[1, -1, [[1, 0, 1], [0, -1, 0]]], [-1, 1, [[-1, 0, 1], [0, 1, 0]]]].forEach(function (p) {
+        var px = nx + p[0] * 5.4, pz = nz + p[1] * 5.4; cMesh(TL.gp, TL.pole, px, 0, pz, G); circ.push({ x: px, z: pz, r: .3 });
+        p[2].forEach(function (f) { var h = cMesh(TL.gh, TL.mat[f[2]], px + f[0] * .15, 4.6, pz + f[1] * .15, G); h.rotation.y = Math.atan2(f[0], f[1]) })
+      })
+    }
+    function tlStep(dt) {
+      TL.t += dt; TL.cool = Math.max(0, TL.cool - dt); var T = TL.t % 40;
+      for (var a = 0; a < 2; a++) { var q = tlState(a, T); if (q !== TL.st[a]) { TL.st[a] = q; TL.mat[a].map = TL.tex[q] } }
+      if (typeof drive === 'undefined' || !drive.on || (typeof ABR !== 'undefined' && ABR)) { TL.pv = null; return }
+      var p = EVG.position, ni = Math.round((p.x - COX) / CS), nj = Math.round((p.z - COZ) / CS), x = p.x - (COX + ni * CS), z = p.z - (COZ + nj * CS), pv = TL.pv; TL.pv = { x: p.x, z: p.z };
+      if (!pv || Math.abs(x) >= 4 || Math.abs(z) >= 4 || !cityB[ni + ',' + nj] || airKey(ni, nj)) return;
+      var ox = pv.x - (COX + ni * CS), oz = pv.z - (COZ + nj * CS); if (Math.abs(ox) < 4 && Math.abs(oz) < 4) return; if (Math.hypot(p.x - pv.x, p.z - pv.z) > 6) return;
+      var ax = Math.abs(ox) > Math.abs(oz) ? 1 : 0;
+      if (TL.st[ax] === 0 && TL.cool <= 0 && Math.abs(drive.v) > .5) { var f = Math.min(TL.fine, LIFE.cash); LIFE.cash -= f; lsave(); TL.cool = 4; toast2('🚨 Qizil chiroqda oʻtding! Jarima: −' + f + ' 🪙'); dTone('square', 220, 110, .25, .08) }
+    }
     function mkCB(i, j) {
       var g = new THREE.Group(), x0 = COX + i * CS, z0 = COZ + j * CS, H2 = CS / 2, rects = [], circ = [], geos = [], r = function (k) { return chs(i, j, k) }, peds = [], e = CRW / 2;
       function own(geo, m, x, y, z, sh) { geos.push(geo); return cMesh(geo, m, x, y, z, g, sh) }
@@ -10693,7 +10717,7 @@
           })
         }
       }
-      var AK = airKey(i, j); if (!AK) { cLamp(g, x0 + e + 1.3, z0 + e + 1.3, Math.PI * 1.25, circ); cLamp(g, x0 + CS - e - 1.3, z0 + CS - e - 1.3, Math.PI * .25, circ) }
+      var AK = airKey(i, j); if (!AK) { cLamp(g, x0 + e + 1.3, z0 + e + 1.3, Math.PI * 1.25, circ); cLamp(g, x0 + CS - e - 1.3, z0 + CS - e - 1.3, Math.PI * .25, circ); tlMake(g, x0, z0, circ) }
       var np = AK ? 0 : isHome(i, j) ? 3 : 2 + (r(5) * 2 | 0); for (var p = 0; p < np; p++)peds.push(cPed(i, j, p));
       cbExtras(g, i, j, rects, circ); streetCoins(g, i, j); scene.add(g); return { g: g, rects: rects, circ: circ, geos: geos, peds: peds }
     }
@@ -10798,7 +10822,7 @@
         p.g.position.set(x + p.ox, .2 + hy, z + p.oz); p.g.rotation.y = hd; p.ph += dt * p.sp * 6; var w = Math.sin(p.ph) * .5; p.l1.rotation.x = w; p.l2.rotation.x = -w; p.a1.rotation.x = p.hop > 0 ? -2.6 : -w; p.a2.rotation.x = p.hop > 0 ? -2.6 : w
       })
     }
-    function cityStep(dt) { cityStream(); cTraffic(dt); cPeds(dt); hStepFly(dt); var F = cFocus(); sun.position.set(F.x + SUNO[0], SUNO[1], F.z + SUNO[2]); sun.target.position.set(F.x, 0, F.z) }
+    function cityStep(dt) { cityStream(); tlStep(dt); cTraffic(dt); cPeds(dt); hStepFly(dt); var F = cFocus(); sun.position.set(F.x + SUNO[0], SUNO[1], F.z + SUNO[2]); sun.target.position.set(F.x, 0, F.z) }
     function modernNight(n) {
       GLASS.emissive = GLASS.emissive || new THREE.Color(); GLASS.emissive.set(n ? '#ffc06a' : '#000000'); GLASS.opacity = n ? .62 : .32; FROST.emissive.set(n ? '#ffd9a0' : '#000000');
       LAMPM.emissive.set(n ? '#ffd27a' : '#000000'); WATER.emissive.set(n ? '#0d7f99' : '#000000'); DR.light = n; evLights(); cBMs.forEach(function (m) { m.emissive.set(n ? '#f2d99a' : '#000000') })
