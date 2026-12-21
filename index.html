@@ -13777,6 +13777,40 @@
       setInterval(accSync, 20000); window.addEventListener('pagehide', accSync); document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') accSync() })
     })();
 
+    /* ===================== SAQLASH SLOTLARI + RESET WORLD ===================== */
+    (function () {
+      var N = 3, msg = '', st = document.createElement('style');
+      st.textContent = '#svM{position:fixed;inset:0;z-index:96;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,30,.7);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);font-family:Fredoka,Nunito,sans-serif}#svM.show{display:flex}.sv-box{width:min(440px,100%);max-height:100%;overflow:auto;background:#161d33;color:#fff;border-radius:20px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.5)}.sv-box h2{margin:0 0 4px;font-size:22px}.sv-box p{margin:0 0 12px;color:#aab4d4;font-size:14px}.sv-box p.ok{color:#6ee7a0;font-weight:700}.sv-row{display:flex;align-items:center;gap:8px;background:#222b4a;border-radius:14px;padding:10px 12px;margin-bottom:8px;flex-wrap:wrap}.sv-i{flex:1 1 150px;min-width:0}.sv-i b{display:block}.sv-i small{color:#aab4d4}.sv-row button,.sv-btn{min-height:42px;padding:0 12px;border:0;border-radius:11px;background:#3b82f6;color:#fff;font:inherit;font-weight:700;cursor:pointer}.sv-row button:disabled{opacity:.35;cursor:default}.sv-row .d{background:#4a2d44}.sv-btn.x{background:#2d3558;width:100%;margin-top:6px}.sv-btn.r{background:#d64545;width:100%;margin-top:10px}';
+      document.head.appendChild(st);
+      function key() { return 'uy3d-slots-' + (accSess() || 'guest') }
+      function get() { try { return JSON.parse(localStorage.getItem(key()) || '{}') || {} } catch (e) { return {} } }
+      function put(o) { try { localStorage.setItem(key(), JSON.stringify(o)); return true } catch (e) { return false } }
+      function snap() { try { lsave(); save() } catch (e) { } return accSnap() }
+      function info(x) { var n = 0, c = 0; try { n = (JSON.parse(x['uy3d-v1'] || '{}').items || []).length } catch (e) { } try { c = (JSON.parse(x['uy3d-life'] || '{}') || {}).cash || 0 } catch (e) { } return '🪑 ' + n + ' jihoz · 🪙 ' + c }
+      function when(t) { return new Date(t).toLocaleString() }
+      var M = document.createElement('div'); M.id = 'svM'; M.setAttribute('role', 'dialog'); M.setAttribute('aria-modal', 'true'); M.innerHTML = '<div class="sv-box" id="svB"></div>'; document.body.appendChild(M); var B = document.getElementById('svB');
+      function draw() {
+        var S = get(), h = '<h2>💾 Saqlash</h2><p>Oʻyin oʻzgarishlarni oʻzi avtomatik saqlaydi. Bu yerda uy va tangalaringning alohida nusxalarini saqlab qoʻyishing mumkin.</p>' + (msg ? '<p class="ok">' + msg + '</p>' : '');
+        for (var i = 1; i <= N; i++) { var s = S[i]; h += '<div class="sv-row"><div class="sv-i"><b>Slot ' + i + '</b><small>' + (s ? info(s.d) + ' · ' + when(s.t) : 'Boʻsh') + '</small></div><button data-a="s" data-i="' + i + '">💾 Saqlash</button><button data-a="l" data-i="' + i + '"' + (s ? '' : ' disabled') + '>📂 Yuklash</button><button class="d" data-a="d" data-i="' + i + '"' + (s ? '' : ' disabled') + ' aria-label="Oʻchirish">🗑️</button></div>' }
+        if (S.bk) h += '<div class="sv-row"><div class="sv-i"><b>↩️ Zaxira nusxa</b><small>Reset yoki yuklashdan oldingi holat · ' + info(S.bk.d) + ' · ' + when(S.bk.t) + '</small></div><button data-a="l" data-i="bk">📂 Tiklash</button></div>';
+        B.innerHTML = h + '<button class="sv-btn r" data-a="r">🔄 Reset World</button><button class="sv-btn x" data-a="x">Yopish</button>'
+      }
+      function close() { M.classList.remove('show') }
+      function open() { try { if (document.pointerLockElement) document.exitPointerLock() } catch (e) { } try { keys = {} } catch (e) { } msg = ''; draw(); M.classList.add('show') }
+      B.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.dataset.a, i = b.dataset.i, S = get();
+        if (a === 'x') return close();
+        if (a === 's') { if (S[i] && !confirm('Slot ' + i + ' ustiga yoziladimi?')) return; S[i] = { t: Date.now(), d: snap() }; msg = put(S) ? '✅ Slot ' + i + ' ga saqlandi' : '⚠️ Saqlab boʻlmadi — brauzer xotirasi toʻla'; return draw() }
+        if (a === 'd') { if (!confirm('Slot ' + i + ' oʻchirilsinmi?')) return; delete S[i]; put(S); msg = 'Slot ' + i + ' oʻchirildi'; return draw() }
+        if (a === 'l') { var x = S[i]; if (!x || !confirm('Hozirgi oʻyin tanlangan nusxa bilan almashtiriladi (hozirgisi zaxiraga saqlanadi). Davom etasanmi?')) return; S.bk = { t: Date.now(), d: snap() }; put(S); msg = '📂 Yuklanmoqda…'; draw(); accSwitchTo(x.d, accSess()); return }
+        if (a === 'r') { if (!confirm('Butun dunyo (uy, jihozlar, tangalar, mashinalar) boshidan boshlanadi. Hozirgi holat zaxiraga saqlanadi. Davom etasanmi?')) return; S.bk = { t: Date.now(), d: snap() }; if (!put(S)) { msg = '⚠️ Zaxira saqlanmadi, reset bekor qilindi'; return draw() } var o = accSnap(); delete o['uy3d-v1']; delete o['uy3d-life']; msg = '🔄 Dunyo yangilanmoqda…'; draw(); accSwitchTo(o, accSess()) }
+      });
+      M.addEventListener('click', function (e) { if (e.target === M) close() });
+      window.addEventListener('keydown', function (e) { if (!M.classList.contains('show')) return; if (e.key === 'Escape') { e.preventDefault(); close() } e.stopImmediatePropagation() }, true);
+      var ha = document.getElementById('acHome'); if (ha) { var hb = document.createElement('button'); hb.id = 'svHome'; hb.className = 'ac-hb'; hb.textContent = '💾 Saqlash va Reset'; hb.onclick = open; ha.parentNode.insertBefore(hb, ha.nextSibling) }
+      var la = document.getElementById('lhAcc'); if (la) { var lb = document.createElement('button'); lb.id = 'lhSv'; lb.className = 'lh-b'; lb.title = 'Saqlash slotlari'; lb.textContent = '💾'; lb.onclick = function (e) { open(); if (e.detail > 0) lb.blur() }; la.parentNode.insertBefore(lb, la.nextSibling) }
+    })();
+
     /* ===================== PROFILNI BOSHQARISH: ism, parol, rasm, akkauntni oʻchirish ===================== */
     var accPg = null, accPicTab = 'emoji', accPicNew = null, ACC_EMO = ['🦁', '🐯', '🐼', '🦊', '🐸', '🐵', '🐺', '🦅', '🐲', '🤖', '👾', '😎', '🥷', '👑', '⚽', '🚀'];
     function accAvIn(u) { u = u || accUser(); if (!u) return '👤'; var p = u.pic || ''; if (p.indexOf('emoji:') === 0) return '<span class="ac-emo">' + accEsc(p.slice(6)) + '</span>'; if (p) return '<img alt="" src="' + accEsc(p) + '">'; return accEsc(u.name.charAt(0).toUpperCase()) }
