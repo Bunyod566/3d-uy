@@ -10011,6 +10011,21 @@
     .ac-exp {
       grid-column: 1/-1
     }
+  
+    /* ===== QORONGʻI INTERFEYS REJIMI (faqat interfeys, 3D dunyo oʻzgarmaydi) ===== */
+    html[data-ui=dark] { color-scheme: dark; --bg: #0f1524; --panel: #1a2236; --ink: #e8edf8; --mute: #9aa7c2; --line: #2c3652; --accent: #5b8cff; --accent-ink: #fff }
+    html[data-ui=dark], html[data-ui=dark] body { background: #0a0f1c }
+    html[data-ui=dark] .osw-h, html[data-ui=dark] .br-bar, html[data-ui=dark] .yt-bar { background: #222c45; color: #e8edf8 }
+    html[data-ui=dark] .osw-h button { color: #e8edf8 }
+    html[data-ui=dark] .osw-h button:hover { background: rgba(255, 255, 255, .1) }
+    html[data-ui=dark] .br-u { background: #0f1524; color: #e8edf8 }
+    html[data-ui=dark] .bp-wx div, html[data-ui=dark] .bk-c div, html[data-ui=dark] .bk-g div, html[data-ui=dark] .fl-g button, html[data-ui=dark] .fl-sv, html[data-ui=dark] .fl-doc pre, html[data-ui=dark] .cr-c, html[data-ui=dark] .cr-g div, html[data-ui=dark] .aic-m.ai, html[data-ui=dark] #lifeP .lp-doc { background: #222c45; color: #e8edf8 }
+    html[data-ui=dark] .cr-g small { color: #9aa7c2 }
+    html[data-ui=dark] .cr .cr-btn.no { background: #2c3652 !important; color: #e8edf8 !important }
+    html[data-ui=dark] .cr-w { background: #3a2c10; color: #ffd896 }
+    html[data-ui=dark] .cr-bar { background: #2c3652 }
+    html[data-ui=dark] #phone textarea { background: #2a2614; color: #f5ecc0 }
+    html[data-ui=dark] .cp-dd select option, html[data-ui=dark] .st-c select option { background: #1a2236; color: #e8edf8 }
   </style>
 </head>
 
@@ -13833,6 +13848,21 @@
       window.addEventListener('keydown', function (e) { if (!M.classList.contains('show')) return; if (e.key === 'Escape') { e.preventDefault(); close() } e.stopImmediatePropagation() }, true);
       var ha = document.getElementById('acHome'); if (ha) { var hb = document.createElement('button'); hb.id = 'svHome'; hb.className = 'ac-hb'; hb.textContent = '💾 Saqlash va Reset'; hb.onclick = open; ha.parentNode.insertBefore(hb, ha.nextSibling) }
       var la = document.getElementById('lhAcc'); if (la) { var lb = document.createElement('button'); lb.id = 'lhSv'; lb.className = 'lh-b'; lb.title = 'Saqlash slotlari'; lb.textContent = '💾'; lb.onclick = function (e) { open(); if (e.detail > 0) lb.blur() }; la.parentNode.insertBefore(lb, la.nextSibling) }
+    })();
+
+    /* ===================== INTERFEYS REJIMI: Avto / Yorugʻ / Qorongʻi ===================== */
+    (function () {
+      var K = 'uy3d-ui', M = ['auto', 'light', 'dark'], IC = { auto: '🌗', light: '☀️', dark: '🌙' }, NM = { auto: 'Avto', light: 'Yorugʻ', dark: 'Qorongʻi' }, mode = 'auto';
+      try { var v = localStorage.getItem(K); if (M.indexOf(v) >= 0) mode = v } catch (e) { }
+      function isDark() { if (mode !== 'auto') return mode === 'dark'; var h = new Date().getHours(); return h >= 19 || h < 7 || !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) }
+      function apply() {
+        document.documentElement.setAttribute('data-ui', isDark() ? 'dark' : 'light');
+        var a = document.getElementById('uiHome'), b = document.getElementById('lhTh'); if (a) a.textContent = IC[mode] + ' Rejim: ' + NM[mode]; if (b) { b.textContent = IC[mode]; b.title = 'Interfeys rejimi: ' + NM[mode] }
+      }
+      function next() { mode = M[(M.indexOf(mode) + 1) % 3]; try { localStorage.setItem(K, mode) } catch (e) { } apply() }
+      var hs = document.getElementById('svHome') || document.getElementById('acHome'); if (hs) { var hb = document.createElement('button'); hb.id = 'uiHome'; hb.className = 'ac-hb'; hb.onclick = next; hs.parentNode.insertBefore(hb, hs.nextSibling) }
+      var ls = document.getElementById('lhSv') || document.getElementById('lhAcc'); if (ls) { var lb = document.createElement('button'); lb.id = 'lhTh'; lb.className = 'lh-b'; lb.onclick = function (e) { next(); if (e.detail > 0) lb.blur() }; ls.parentNode.insertBefore(lb, ls.nextSibling) }
+      apply(); setInterval(apply, 300000)
     })();
 
     /* ===================== PROFILNI BOSHQARISH: ism, parol, rasm, akkauntni oʻchirish ===================== */
