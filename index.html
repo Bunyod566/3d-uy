@@ -18847,6 +18847,73 @@ window.openVers=openVers;
         return fbLoad().then(function () { var app = firebase.apps.length ? firebase.app() : firebase.initializeApp({ databaseURL: url }); var db = app.database(); try { db.ref('.info/serverTimeOffset').on('value', function (s) { FBSK = +s.val() || 0 }) } catch (e) { } NET.fbT = Date.now(); setTimeout(function () { var e = document.getElementById('onSt'); if (e) { e.className = 'on-st ' + fbStC(); e.innerHTML = fbStT() } }, 6500); try { db.ref('.info/connected').on('value', function (s) { NET.fbOk = !!s.val(); var e = document.getElementById('onSt'); if (e) { e.className = 'on-st ' + fbStC(); e.innerHTML = fbStT() } }) } catch (e) { } NET.fb = true; return fbRoom(db, 'jangchilar/lobby') }, function () { NET.err = 'Firebase yuklanmadi — internetni tekshir'; return null })
       }
       function lobbyPres(st) { if (!NET.room) return; try { NET.room.presence({ n: clean(NET.nick) || null, st: st, m: CFG.map }).catch(function () { }) } catch (e) { } }
+      /* ---- Jangchilar: matnli chat (Enter / T) va ovozli chat (V ni ushlab tur) ---- */
+      var JC = { on: false, talk: false, hold: false, open: false, pcs: {}, lt: 0, n: 0 }, JCICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+      (function () {
+        var st = document.createElement('style'); st.textContent = '#jcBox,#jcMic,#jcTB{display:none;position:absolute;z-index:6;font:700 .85rem Nunito,sans-serif}#rg.jc.playing #jcBox{display:block}#jcBox{left:10px;top:calc(136px + var(--safe-t));width:min(360px,62vw);pointer-events:none}.jl{padding:3px 8px;margin-top:2px;border-radius:8px;background:rgba(10,14,32,.55);text-shadow:0 1px 2px #000;word-break:break-word;transition:opacity .5s}#jcBox.open .jl{opacity:1!important}#jcSp{color:#7dffb8;text-shadow:0 1px 3px #000}#jcIn{display:none;pointer-events:auto;width:100%;margin-top:4px;padding:8px 10px;border:0;border-radius:10px;background:rgba(10,14,32,.88);color:#fff;font:inherit;outline:2px solid var(--sun);-webkit-user-select:text;user-select:text}#jcBox.open #jcIn{display:block}#jcMic{left:50%;bottom:calc(120px + var(--safe-b));transform:translateX(-50%);padding:8px 16px;border-radius:999px;background:rgba(220,40,60,.88);color:#fff;pointer-events:none}#jcMic.on{display:block}#jcTB{left:22px;bottom:calc(262px + var(--safe-b));flex-direction:column;gap:8px}#rg.touch.jc.playing #jcTB{display:flex}#jcTB button{width:50px;height:50px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:1.3rem;touch-action:none}'; document.head.appendChild(st)
+      })();
+      function jcDb() { return window.firebase && firebase.apps.length ? firebase.database() : null }
+      function jcEls() {
+        if (JC.box) return; var d = document.createElement('div'); d.innerHTML = '<div id="jcBox"><div id="jcSp"></div><div id="jcLog"></div><input id="jcIn" maxlength="100" placeholder="Xabar yoz… (Enter — yuborish)" autocomplete="off"></div><div id="jcMic">🎙️ Gapirayapsan…</div><div id="jcTB"><button id="jcBc" aria-label="Chat">💬</button><button id="jcBm" aria-label="Gapirish">🎙️</button></div>';
+        while (d.firstChild) root.appendChild(d.firstChild); JC.box = document.getElementById('jcBox'); JC.log = document.getElementById('jcLog'); JC.sp = document.getElementById('jcSp'); JC.inp = document.getElementById('jcIn'); JC.mb = document.getElementById('jcMic');
+        document.getElementById('jcBc').onclick = function () { if (JC.open) jcSend(); else jcOpen() }; var bm = document.getElementById('jcBm'); bm.onpointerdown = function (e) { e.preventDefault(); jcTalk(true) }; ['onpointerup', 'onpointercancel', 'onpointerleave'].forEach(function (t) { bm[t] = function () { jcTalk(false) } })
+      }
+      function jcMic() {
+        if (JC.track || JC.asking || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return; JC.asking = true; JC.deny = false;
+        navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
+          JC.asking = false; JC.stream = s; JC.track = s.getAudioTracks()[0]; JC.track.enabled = false;
+          Object.keys(JC.pcs).forEach(function (k) { JC.pcs[k].tr.sender.replaceTrack(JC.track).catch(function () { }) }); if (JC.hold) jcTalk(true)
+        }, function () { JC.asking = false; JC.deny = true })
+      }
+      function jcTalk(on) {
+        on = !!on; JC.hold = on; if (!JC.on) return; if (on && !JC.track) { if (JC.deny) banner('🎙️ Mikrofonga ruxsat berilmagan — brauzer sozlamasidan yoq'); else jcMic(); return }
+        if (on === JC.talk) return; JC.talk = on; if (JC.track) JC.track.enabled = on; JC.mb.classList.toggle('on', on); netPub(true)
+      }
+      function jcPc(id) {
+        var o = JC.pcs[id]; if (o) return o; var pc = new RTCPeerConnection(JCICE); o = JC.pcs[id] = { pc: pc, tr: pc.addTransceiver('audio', { direction: 'sendrecv' }), qd: [], ok: false, offered: false };
+        if (JC.track) o.tr.sender.replaceTrack(JC.track).catch(function () { });
+        pc.onicecandidate = function (e) { if (e.candidate) jcSig(id, 'c', e.candidate.toJSON()) };
+        pc.ontrack = function (e) { var a = o.a || (o.a = document.createElement('audio')); a.autoplay = true; a.srcObject = e.streams[0] || new MediaStream([e.track]); document.body.appendChild(a); a.play().catch(function () { }) };
+        pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') jcDrop(id) }; return o
+      }
+      function jcDrop(id) { var o = JC.pcs[id]; if (!o) return; try { o.pc.close() } catch (e) { } if (o.a) { o.a.srcObject = null; o.a.remove() } delete JC.pcs[id] }
+      function jcSig(to, k, d) { var db = jcDb(); if (db && JC.rn) db.ref('jangchilar/sig/' + JC.rn + '/' + to).push({ f: FBID, k: k, d: JSON.stringify(d) }) }
+      function jcOffer(id) { var o = jcPc(id); if (o.offered) return; o.offered = true; o.pc.createOffer().then(function (d) { return o.pc.setLocalDescription(d).then(function () { jcSig(id, 'o', { type: d.type, sdp: d.sdp }) }) }).catch(function () { o.offered = false }) }
+      function jcRecv(m) {
+        var id = m.f, d; try { d = JSON.parse(m.d) } catch (e) { return } if (typeof id !== 'string' || !d) return; var o = jcPc(id), pc = o.pc;
+        function flush() { o.ok = true; o.qd.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () { }) }) }
+        if (m.k === 'o') pc.setRemoteDescription(d).then(function () { return pc.createAnswer() }).then(function (a) { return pc.setLocalDescription(a).then(function () { jcSig(id, 'a', { type: a.type, sdp: a.sdp }) }) }).then(flush).catch(function () { });
+        else if (m.k === 'a') pc.setRemoteDescription(d).then(flush).catch(function () { });
+        else if (m.k === 'c') { if (o.ok) pc.addIceCandidate(d).catch(function () { }); else o.qd.push(d) }
+      }
+      function jcLine(m) { var d = document.createElement('div'), b = document.createElement('b'); d.className = 'jl'; b.className = m.t === 'red' ? 't-red' : 't-blue'; b.textContent = clean(m.n) || 'Oʻyinchi'; d.append(b, ': ' + String(m.m).slice(0, 100)); JC.log.appendChild(d); while (JC.log.children.length > 7) JC.log.firstChild.remove(); setTimeout(function () { d.style.opacity = 0 }, 9000) }
+      function jcOpen() { JC.open = true; K = {}; jcTalk(false); JC.box.classList.add('open'); JC.inp.value = ''; JC.inp.focus() }
+      function jcClose() { JC.open = false; JC.box.classList.remove('open'); JC.inp.blur() }
+      function jcSend() { var t = JC.inp.value.replace(/[\u0000-\u001f\u007f-\u009f]/g, '').trim().slice(0, 100), now = Date.now(); jcClose(); if (!t || now - JC.lt < 800 || !JC.cref) return; JC.lt = now; JC.cref.push({ n: clean(NET.nick), t: P.team, m: t, ts: firebase.database.ServerValue.TIMESTAMP, f: FBID }) }
+      function jcKey(e, k) {
+        if (!JC.on) return false; if (JC.open) { if (k === 'enter') { e.preventDefault(); jcSend() } else if (k === 'escape') { e.preventDefault(); jcClose() } return true }
+        if (!active() || P.mode !== 'online' || shopOpen) return false;
+        if (k === 'v' || k === 'м') { e.preventDefault(); if (!e.repeat) jcTalk(true); return true } if (k === 'enter' || k === 't') { e.preventDefault(); jcOpen(); return true } return false
+      }
+      function jcUp(e) { var k = e.key.toLowerCase(); if (k === 'v' || k === 'м') jcTalk(false) }
+      function jcTick() {
+        if ((JC.talk || JC.hold) && (paused || !active())) jcTalk(false); if (JC.open && paused) jcClose();
+        var ps = [], seen = {}, sp = []; try { ps = NET.cur.peers() } catch (e) { }
+        ps.forEach(function (p) { if (p.sameTab) return; seen[p.peer] = 1; var pr = p.presence || {}; if (pr.v) sp.push(clean(pr.n) || 'Oʻyinchi'); if (window.RTCPeerConnection) { jcPc(p.peer); if (FBID < p.peer) jcOffer(p.peer) } });
+        Object.keys(JC.pcs).forEach(function (k) { if (!seen[k]) jcDrop(k) }); JC.sp.textContent = sp.length ? '🎙️ ' + sp.join(', ') : ''
+      }
+      function jcStart() {
+        var db = jcDb(); jcEls(); JC.rn = NET.rn; JC.on = !!db && !!JC.rn; root.classList.toggle('jc', JC.on); if (!JC.on) return;
+        JC.t0 = Date.now() + FBSK - 3000; JC.cref = db.ref('jangchilar/chat/' + JC.rn); JC.sref = db.ref('jangchilar/sig/' + JC.rn + '/' + FBID);
+        JC.cref.limitToLast(20).on('child_added', function (s) { var m = s.val() || {}; if (typeof m.m === 'string' && (+m.ts || 0) >= JC.t0) jcLine(m) }, function () { });
+        JC.sref.on('child_added', function (s) { var m = s.val(); s.ref.remove(); if (m) jcRecv(m) }, function () { }); try { JC.sref.onDisconnect().remove() } catch (e) { }
+        JC.iv = setInterval(jcTick, 300); if (JC.track) JC.track.enabled = false; if (JC.hold) jcTalk(true)
+      }
+      function jcStop() {
+        if (!JC.on) return; jcTalk(false); jcClose(); JC.on = false; root.classList.remove('jc'); clearInterval(JC.iv); var alone = true; try { NET.cur.peers().forEach(function (p) { if (!p.sameTab) alone = false }) } catch (e) { }
+        try { JC.cref.off(); JC.sref.off(); JC.sref.remove(); if (alone) JC.cref.remove() } catch (e) { } Object.keys(JC.pcs).forEach(jcDrop);
+        if (JC.stream) JC.stream.getTracks().forEach(function (t) { t.stop() }); JC.stream = JC.track = null; JC.log.textContent = ''; JC.sp.textContent = ''
+      }
       function netInit() {
         if (NET.p) return NET.p;
         var u = null; try { u = window.claude && typeof window.claude.use === 'function' ? window.claude.use('room') : null } catch (e) { }
@@ -18900,26 +18967,26 @@ window.openVers=openVers;
         keepInputs(); if (!NET.room || NET.joining) return; var ui = NET.ui || 'choose'; if (ui === 'choose') return; if (ui === 'join') { var mi = codeMap(NET.code); if (mi < 0) { NET.err = 'Kod notoʻgʻri — 5 ta belgi boʻlishi kerak, masalan D7KQ2'; ov('menu'); return } CFG.map = mi; saveCfg(); if (MI !== mi) loadMap(mi) } else if (ui === 'create') { NET.code = onCode() } else NET.code = ''; var nick = clean(NET.nick) || ('Jangchi' + (10 + Math.random() * 90 | 0)); NET.nick = nick; try { localStorage.setItem('jang-nick', nick) } catch (e) { }
         var code = (NET.code || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12); NET.code = code; NET.joining = true; NET.err = ''; audio();
         var b = document.getElementById('rgGo'); if (b) { b.disabled = true; b.textContent = '⏳ Ulanmoqda…' }
-        NET.room.join('arena-' + CFG.map + (code ? '-' + code : '')).then(function (nr) { NET.joining = false; if (!running) { nr.leave(); return } NET.cur = nr; startOnline() },
+        jcMic(); NET.room.join(NET.rn = 'arena-' + CFG.map + (code ? '-' + code : '')).then(function (nr) { NET.joining = false; if (!running) { nr.leave(); return } NET.cur = nr; startOnline() },
           function (e) { NET.joining = false; NET.err = 'Xonaga ulanib boʻlmadi (' + (e && e.code || 'xato') + '). Birozdan keyin qayta urinib koʻr.'; if (running) ov('menu') })
       }
       function startOnline() {
         clearEnts(); newP(); P.mode = 'online'; P.started = true; P.respawn = 0; NET.rem = {}; NET.sH = {}; NET.sD = {}; NET.sS = {}; NET.sF = {}; NET.hits = []; NET.hs = 0; NET.fx = []; NET.ds = 0; NET.kb = null; NET.shots = 0; NET.me = null;
         var cb = 0, cr = 0; try { NET.cur.peers().forEach(function (p) { if (p.sameTab) return; var t = p.presence && p.presence.t; if (t === 'blue') cb++; else if (t === 'red') cr++ }) } catch (e) { }
         P.team = CFG.nteam === 'blue' || CFG.nteam === 'red' ? CFG.nteam : (cb < cr ? 'blue' : cr < cb ? 'red' : (Math.random() < .5 ? 'blue' : 'red')); P.money = 800;
-        respawn(); banner('🌐 Onlayn jang · ' + (P.team === 'blue' ? '🔵 Koʻk' : '🔴 Qizil') + ' jamoa' + (touch ? '' : ' · B — magazin')); lobbyPres('play'); ov(null); lock(); netPub(true)
+        respawn(); banner('🌐 Onlayn jang · ' + (P.team === 'blue' ? '🔵 Koʻk' : '🔴 Qizil') + ' jamoa' + (touch ? '' : ' · B — magazin')); lobbyPres('play'); ov(null); lock(); netPub(true); jcStart()
       }
       function respawn() {
         var L = P.team === 'red' ? SR : SB, sp = L[Math.random() * L.length | 0]; P.x = sp.x; P.z = sp.z; faceCenter(); P.hp = 100; P.armor = 0; P.dead = false; P.respawn = 0; P.hurt = 0;
         P.prim = null; P.pist = 'chaq'; P.cur = 'pist'; P.am = { chaq: 12 }; P.rel = 0; zoom = false; showGun()
       }
-      function leaveOnline() { if (NET.cur) { try { NET.cur.leave().catch(function () { }) } catch (e) { } NET.cur = null } Object.keys(NET.rem).forEach(remR); lobbyPres('menu') }
+      function leaveOnline() { jcStop(); if (NET.cur) { try { NET.cur.leave().catch(function () { }) } catch (e) { } NET.cur = null } Object.keys(NET.rem).forEach(remR); lobbyPres('menu') }
       function netDeath(by) { P.dead = true; P.respawn = 4; NET.ds++; NET.kb = typeof by === 'string' ? by : null; K = {}; zoom = false; var R = NET.rem[by]; feed(R ? R.n : '?', R ? R.t : (P.team === 'blue' ? 'red' : 'blue'), '🔫', 'Sen', P.team); banner('Sen yengilding 😵'); netPub(true) }
       function sendHit(peer, dmg) { NET.hs++; NET.hits.push([peer, NET.hs, Math.round(dmg)]); if (NET.hits.length > 12) NET.hits.shift(); var R = NET.rem[peer]; if (R) R.m.hit = .09; P.hm = .15; netPub(true) }
       function netFx(k, p) { if (P.mode !== 'online') return; NET.fxid++; NET.fx.push([k, Math.round(p.x * 100) / 100, Math.round(p.z * 100) / 100, NET.fxid]); if (NET.fx.length > 6) NET.fx.shift(); netPub(true) }
       function netPub(force) {
         if (!NET.cur) return; var now = performance.now(); if (!force && now - NET.lp < (NET.fb ? 70 : 40)) return; NET.lp = now;
-        try { NET.cur.presence({ n: NET.nick, t: P.team, x: Math.round(P.x * 100) / 100, z: Math.round(P.z * 100) / 100, y: Math.round(yaw * 1000) / 1000, p: Math.round(pitch * 1000) / 1000, a: !P.dead, w: WP[cw()].t === 'prim' ? 'rifle' : 'pistol', s: NET.shots, h: NET.hits, ds: NET.ds, kb: NET.kb, k: P.kills, fx: NET.fx }).catch(function () { }) } catch (e) { }
+        try { NET.cur.presence({ n: NET.nick, t: P.team, x: Math.round(P.x * 100) / 100, z: Math.round(P.z * 100) / 100, y: Math.round(yaw * 1000) / 1000, p: Math.round(pitch * 1000) / 1000, a: !P.dead, w: WP[cw()].t === 'prim' ? 'rifle' : 'pistol', s: NET.shots, h: NET.hits, ds: NET.ds, kb: NET.kb, k: P.kills, fx: NET.fx, v: JC.talk ? 1 : 0 }).catch(function () { }) } catch (e) { }
       }
       function maxId(a, i) { var m = 0; if (Array.isArray(a)) a.forEach(function (x) { if (Array.isArray(x)) m = Math.max(m, x[i] | 0) }); return m }
       function tag(nm, t) {
@@ -19283,15 +19350,15 @@ window.openVers=openVers;
       function bind() {
         var cv = rr.domElement;
         window.addEventListener('keydown', function (e) {
-          if (!running) return; e.stopImmediatePropagation(); var k = e.key.toLowerCase();
+          if (!running) return; e.stopImmediatePropagation(); var k = e.key.toLowerCase(); if (jcKey(e, k)) return;
           if (shopOpen) { if (k === 'escape' || k === 'b' || k === 'и') { e.preventDefault(); closeShop() } return }
           if (k === 'escape') { if (curOv === 'set') { e.preventDefault(); ov('pause'); return } pause(); return } if (!active()) { if ((k === 'arrowdown' || k === 'arrowup') && curOv === 'pause') { var L = [].slice.call(E.rgOv.querySelectorAll('.pz-i')), ix = L.indexOf(document.activeElement); ix = ix < 0 ? 0 : (ix + (k === 'arrowdown' ? 1 : -1) + L.length) % L.length; if (L[ix]) { e.preventDefault(); L[ix].focus() } } if (k === 'enter') { var b = document.getElementById('rgGo'), ae = document.activeElement; if (b && !E.rgOv.classList.contains('hide') && (!ae || ae === document.body || ae === b)) { e.preventDefault(); b.click() } } return }
           if (KM[k]) { K[KM[k]] = true; e.preventDefault() }
           if (k === 'r' || k === 'к') reload(); else if (k === 'b' || k === 'и') { e.preventDefault(); openShop() } else if (k === '1') swap('prim'); else if (k === '2') swap('pist'); else if (k === '3') swap('knife'); else if (k === '4') { if (P.cur === 'nade') cycleN(); else swap('nade') } else if (k === 'f' || k === 'а') throwN('fire'); else if (k === 'q' || k === 'й') swap();
           else if (k === 'g' || k === 'п') throwN('frag'); else if (k === 'm' || k === 'ь') muToggle(); else if (k === 'h' || k === 'р') throwN('smoke')
         }, true);
-        window.addEventListener('keyup', function (e) { if (!running) return; e.stopImmediatePropagation(); var k = KM[e.key.toLowerCase()]; if (k) K[k] = false }, true);
-        window.addEventListener('blur', function () { K = {}; if (running && !shopOpen) pause() });
+        window.addEventListener('keyup', function (e) { if (!running) return; e.stopImmediatePropagation(); jcUp(e); var k = KM[e.key.toLowerCase()]; if (k) K[k] = false }, true);
+        window.addEventListener('blur', function () { K = {}; jcTalk(false); if (running && !shopOpen) pause() });
         document.addEventListener('pointerlockchange', function () { if (running && !document.pointerLockElement && !touch && !noLock && !shopOpen) pause() });
         document.addEventListener('pointerlockerror', function () { noLock = true });
         cv.addEventListener('contextmenu', function (e) { e.preventDefault() });
