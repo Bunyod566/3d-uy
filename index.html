@@ -18862,7 +18862,7 @@ window.openVers=openVers;
         if (JC.track || JC.asking || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return; JC.asking = true; JC.deny = false;
         navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (s) {
           JC.asking = false; JC.stream = s; JC.track = s.getAudioTracks()[0]; JC.track.enabled = false;
-          Object.keys(JC.pcs).forEach(function (k) { JC.pcs[k].tr.sender.replaceTrack(JC.track).catch(function () { }) }); if (JC.hold) jcTalk(true)
+          Object.keys(JC.pcs).forEach(function (k) { if (JC.pcs[k].tr) JC.pcs[k].tr.sender.replaceTrack(JC.track).catch(function () { }) }); if (JC.hold) jcTalk(true)
         }, function () { JC.asking = false; JC.deny = true })
       }
       function jcTalk(on) {
@@ -18870,19 +18870,18 @@ window.openVers=openVers;
         if (on === JC.talk) return; JC.talk = on; if (JC.track) JC.track.enabled = on; JC.mb.classList.toggle('on', on); netPub(true)
       }
       function jcPc(id) {
-        var o = JC.pcs[id]; if (o) return o; var pc = new RTCPeerConnection(JCICE); o = JC.pcs[id] = { pc: pc, tr: pc.addTransceiver('audio', { direction: 'sendrecv' }), qd: [], ok: false, offered: false };
-        if (JC.track) o.tr.sender.replaceTrack(JC.track).catch(function () { });
+        var o = JC.pcs[id]; if (o) return o; var pc = new RTCPeerConnection(JCICE); o = JC.pcs[id] = { pc: pc, tr: null, qd: [], ok: false, offered: false };
         pc.onicecandidate = function (e) { if (e.candidate) jcSig(id, 'c', e.candidate.toJSON()) };
         pc.ontrack = function (e) { var a = o.a || (o.a = document.createElement('audio')); a.autoplay = true; a.srcObject = e.streams[0] || new MediaStream([e.track]); document.body.appendChild(a); a.play().catch(function () { }) };
         pc.onconnectionstatechange = function () { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') jcDrop(id) }; return o
       }
       function jcDrop(id) { var o = JC.pcs[id]; if (!o) return; try { o.pc.close() } catch (e) { } if (o.a) { o.a.srcObject = null; o.a.remove() } delete JC.pcs[id] }
       function jcSig(to, k, d) { var db = jcDb(); if (db && JC.rn) db.ref('jangchilar/sig/' + JC.rn + '/' + to).push({ f: FBID, k: k, d: JSON.stringify(d) }) }
-      function jcOffer(id) { var o = jcPc(id); if (o.offered) return; o.offered = true; o.pc.createOffer().then(function (d) { return o.pc.setLocalDescription(d).then(function () { jcSig(id, 'o', { type: d.type, sdp: d.sdp }) }) }).catch(function () { o.offered = false }) }
+      function jcOffer(id) { var o = jcPc(id); if (o.offered) return; o.offered = true; o.tr = o.pc.addTransceiver('audio', { direction: 'sendrecv' }); if (JC.track) o.tr.sender.replaceTrack(JC.track).catch(function () { }); o.pc.createOffer().then(function (d) { return o.pc.setLocalDescription(d).then(function () { jcSig(id, 'o', { type: d.type, sdp: d.sdp }) }) }).catch(function () { o.offered = false }) }
       function jcRecv(m) {
         var id = m.f, d; try { d = JSON.parse(m.d) } catch (e) { return } if (typeof id !== 'string' || !d) return; var o = jcPc(id), pc = o.pc;
         function flush() { o.ok = true; o.qd.splice(0).forEach(function (c) { pc.addIceCandidate(c).catch(function () { }) }) }
-        if (m.k === 'o') pc.setRemoteDescription(d).then(function () { return pc.createAnswer() }).then(function (a) { return pc.setLocalDescription(a).then(function () { jcSig(id, 'a', { type: a.type, sdp: a.sdp }) }) }).then(flush).catch(function () { });
+        if (m.k === 'o') pc.setRemoteDescription(d).then(function () { o.tr = pc.getTransceivers()[0]; o.tr.direction = 'sendrecv'; return o.tr.sender.replaceTrack(JC.track || null) }).then(function () { return pc.createAnswer() }).then(function (a) { return pc.setLocalDescription(a).then(function () { jcSig(id, 'a', { type: a.type, sdp: a.sdp }) }) }).then(flush).catch(function () { });
         else if (m.k === 'a') pc.setRemoteDescription(d).then(flush).catch(function () { });
         else if (m.k === 'c') { if (o.ok) pc.addIceCandidate(d).catch(function () { }); else o.qd.push(d) }
       }
