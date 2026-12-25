@@ -10024,6 +10024,12 @@
     html[data-ui=dark] .cr-bar { background: #2c3652 }
     html[data-ui=dark] #phone textarea { background: #2a2614; color: #f5ecc0 }
     html[data-ui=dark] .cp-dd select option, html[data-ui=dark] .st-c select option { background: #1a2236; color: #e8edf8 }
+      /* bosh sahifa: skroll chizigʻisiz, tugmalar bir qatorda */
+    html, #home { scrollbar-width: none }
+    html::-webkit-scrollbar, #home::-webkit-scrollbar { display: none }
+    #home #svHome, #home #uiHome { display: inline-block; margin: 0 4px 14px; vertical-align: top }
+    #home .langs button.dl-hb { margin: 0; height: 40px; padding: 0 14px; border-radius: 12px; font: 800 .95rem Inter, sans-serif; background: linear-gradient(135deg, #ffcf33, #ff8a1f); color: #3a2300 }
+      #home .hc .e { transform: scale(.68); transform-origin: top right }
   </style>
 </head>
 
@@ -10144,7 +10150,6 @@
             shahar boʻylab hayda: drift, poyga, tyuning, radio</span><small>🪙 <i id="hCash">300</i>
             tanga</small></button>
       </div>
-      <p class="h-tip">Kompyuterni uy ichida topasan: unda oʻyinlar, kalkulyator va budilnik bor.</p>
     </div>
   </section>
 
@@ -13493,7 +13498,7 @@
     (function () {
       var b = document.createElement('button'); b.id = 'lhDly'; b.className = 'lh-b'; b.innerHTML = '🎁<i class="dl-dot"></i>'; b.title = 'Kunlik sovgʻalar'; b.setAttribute('aria-label', 'Kunlik sovgʻalar'); b.onclick = function (e) { dlOpen(); if (e.detail > 0) b.blur() };
       var g = document.getElementById('lhGar'); g.parentNode.insertBefore(b, g);
-      var hb = document.createElement('button'); hb.id = 'dlHome'; hb.className = 'dl-hb'; hb.innerHTML = '🎁 Kunlik sovgʻalar<i class="dl-dot"></i>'; hb.onclick = dlOpen; var tip = document.querySelector('#home .h-tip'); if (tip) tip.parentNode.insertBefore(hb, tip);
+      var hb = document.createElement('button'); hb.id = 'dlHome'; hb.className = 'dl-hb'; hb.innerHTML = '🎁 Kunlik sovgʻalar<i class="dl-dot"></i>'; hb.onclick = dlOpen; var lg = document.querySelector('#home .langs'); if (lg) lg.appendChild(hb);
       dlBadge(); setTimeout(function () { if (dlState().can && !dlShown && document.body.classList.contains('home') && !dlEl.classList.contains('show') && !document.getElementById('help').classList.contains('show') && !(typeof RG !== 'undefined' && RG.running && RG.running())) dlOpen() }, 900);
       setInterval(dlBadge, 30000)
     })();
