@@ -4,9 +4,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
-  <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="icon" type="image/png" sizes="192x192" href="icon.png">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext x='50%25' y='52%25' dominant-baseline='central' text-anchor='middle' font-size='85'%3E%F0%9F%8F%A0%3C/text%3E%3C/svg%3E">
+  <script>
+    /* 🏠 emojisidan taskbar va yorliqlar uchun 192x192 PNG ikonka yaratish */
+    (function () {
+      try {
+        var c = document.createElement('canvas');
+        c.width = 192;
+        c.height = 192;
+        var ctx = c.getContext('2d');
+        ctx.font = '150px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🏠', 96, 104);
+        var pngUrl = c.toDataURL('image/png');
+
+        var link = document.createElement('link');
+        link.rel = 'icon';
+        link.type = 'image/png';
+        link.sizes = '192x192';
+        link.href = pngUrl;
+        document.head.appendChild(link);
+
+        var apple = document.createElement('link');
+        apple.rel = 'apple-touch-icon';
+        apple.href = pngUrl;
+        document.head.appendChild(apple);
+      } catch (e) {}
+    })();
+  </script>
   <title>Orzuingdagi 3D uy</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <script>if (document.fonts) [400, 700, 800].forEach(function (w) { document.fonts.load(w + " 1em Inter").catch(function () { }) })</script>
