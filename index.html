@@ -5390,6 +5390,41 @@
       background: #fff
     }
 
+    .cp-dd.cp-bot {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 3px;
+      height: auto;
+      min-height: 44px;
+      padding: 6px 12px;
+      text-transform: none;
+      letter-spacing: .02em
+    }
+
+    .cp-dd.cp-bot span {
+      font-size: .74rem;
+      font-weight: 700;
+      color: #dfe7f2;
+      line-height: 1.1
+    }
+
+    .cp-dd.cp-bot input {
+      width: 96px;
+      height: 28px;
+      padding: 0 8px;
+      border: 1px solid rgba(255, 255, 255, .28);
+      border-radius: 6px;
+      background: rgba(0, 0, 0, .28);
+      color: #fff;
+      font: 700 .95rem Inter, sans-serif;
+      outline: none
+    }
+
+    .cp-dd.cp-bot input:focus {
+      border-color: var(--sun)
+    }
+
     .cp-dd.st b {
       font-size: .95rem
     }
@@ -18292,7 +18327,7 @@ window.openVers=openVers;
       var CFG = { mode: 'team', map: 0, size: 4, diff: 1, nteam: 'auto', win: 5, gfx: 1 }, BEST = 0;
       var DIFF = [{ n: 'Oson', i: '🙂', spread: 1.9, cd: 1.7, dmg: .55, spd: .85, hp: .75, react: 1, score: .5 }, { n: 'Oʻrtacha', i: '😐', spread: 1, cd: 1, dmg: 1, spd: 1, hp: 1, react: .5, score: 1 }, { n: 'Qiyin', i: '😠', spread: .7, cd: .8, dmg: 1.3, spd: 1.1, hp: 1.2, react: .3, score: 1.5 }, { n: 'Juda qiyin', i: '😡', spread: .45, cd: .62, dmg: 1.6, spd: 1.2, hp: 1.45, react: .16, score: 2 }, { n: 'Imkonsiz', i: '💀', spread: .18, cd: .42, dmg: 2.3, spd: 1.38, hp: 1.9, react: .04, score: 3 }];
       function DF() { return DIFF[CFG.diff] || DIFF[1] }
-      try { BEST = +localStorage.getItem('robot-best') || 0; var cf = JSON.parse(localStorage.getItem('robot-cfg') || 'null'); if (cf) { CFG.mode = ['waves', 'online'].indexOf(cf.mode) >= 0 ? cf.mode : 'team'; CFG.nteam = ['blue', 'red'].indexOf(cf.nteam) >= 0 ? cf.nteam : 'auto'; CFG.map = cf.map === -1 ? -1 : Math.min(MAPS.length - 1, Math.max(0, cf.map | 0)); CFG.size = [2, 4, 6, 10].indexOf(cf.size) >= 0 ? cf.size : 4; CFG.win = [3, 5, 8].indexOf(cf.win) >= 0 ? cf.win : 5; CFG.gfx = [0, 1, 2].indexOf(cf.gfx) >= 0 ? cf.gfx : 1; CFG.diff = Math.min(4, Math.max(0, cf.diff == null ? 1 : cf.diff | 0)) } } catch (e) { }
+      try { BEST = +localStorage.getItem('robot-best') || 0; var cf = JSON.parse(localStorage.getItem('robot-cfg') || 'null'); if (cf) { CFG.mode = ['waves', 'online'].indexOf(cf.mode) >= 0 ? cf.mode : 'team'; CFG.nteam = ['blue', 'red'].indexOf(cf.nteam) >= 0 ? cf.nteam : 'auto'; CFG.map = cf.map === -1 ? -1 : Math.min(MAPS.length - 1, Math.max(0, cf.map | 0)); CFG.size = Math.min(100, Math.max(1, parseInt(cf.size, 10) || 4)); CFG.win = [3, 5, 8].indexOf(cf.win) >= 0 ? cf.win : 5; CFG.gfx = [0, 1, 2].indexOf(cf.gfx) >= 0 ? cf.gfx : 1; CFG.diff = Math.min(4, Math.max(0, cf.diff == null ? 1 : cf.diff | 0)) } } catch (e) { }
       try { var cf2 = JSON.parse(localStorage.getItem('robot-cfg') || 'null'); if (cf2 && Array.isArray(cf2.sel)) { CFG.sel = cf2.sel.filter(function (i) { return MAPS[i] }).filter(function (v, k, a) { return a.indexOf(v) === k }); for (var nmi = (cf2.nm || 6); nmi < MAPS.length; nmi++)if (CFG.sel.indexOf(nmi) < 0) CFG.sel.push(nmi) } } catch (e) { } CFG.nm = MAPS.length; if (!CFG.sel || !CFG.sel.length) CFG.sel = MAPS.map(function (m, i) { return i });
       function saveCfg() { try { localStorage.setItem('robot-cfg', JSON.stringify(CFG)) } catch (e) { } }
       function los(ax, az, bx, bz) {
@@ -18467,14 +18502,14 @@ window.openVers=openVers;
       function botWpn() { var n = P.mode === 'team' ? P.round : P.wave; return Math.random() < Math.min(.85, .15 + n * .18) ? 'rifle' : 'pistol' }
       function preview() {
         loadMap(CFG.map); clearEnts(); newP(); var b = shuffle(SB), r = shuffle(SR);
-        if (CFG.mode === 'team') { for (var i = 0; i < CFG.size; i++) { if (i > 0) mkMan(b[i].x, b[i].z, 100, 'blue', '', 'rifle'); mkMan(r[i].x, r[i].z, 100, 'red', '', 'rifle') } }
+        if (CFG.mode === 'team') { for (var i = 0; i < CFG.size; i++) { if (i > 0) { var bp = b[i % b.length], jx = i >= b.length ? (Math.random() - .5) * 2.5 : 0, jz = i >= b.length ? (Math.random() - .5) * 2.5 : 0; mkMan(bp.x + jx, bp.z + jz, 100, 'blue', '', 'rifle') } var rp = r[i % r.length], rx = i >= r.length ? (Math.random() - .5) * 2.5 : 0, rz = i >= r.length ? (Math.random() - .5) * 2.5 : 0; mkMan(rp.x + rx, rp.z + rz, 100, 'red', '', 'rifle') } }
         else if (CFG.mode === 'waves') for (var k = 0; k < 4; k++) { var c = freeCell(10); mkMan(c.x, c.z, 100, 'red', '', 'rifle') }
       }
       function startRound() {
         clearEnts(); P.round++; P.dead = false; P.ending = false; P.hp = 100; P.rel = 0; P.hurt = 0; K = {}; zoom = false;
         if (P.lost) { P.prim = null; P.pist = 'chaq'; P.armor = 0; P.lost = false } P.cur = P.prim ? 'prim' : 'pist'; P.am = {}; P.am[P.pist] = WP[P.pist].mag; if (P.prim) P.am[P.prim] = WP[P.prim].mag; P.res = {}; P.res[P.pist] = WP[P.pist].mag * 3; if (P.prim) P.res[P.prim] = WP[P.prim].mag * 3; P.freeze = 6; P.rt = 115; showGun();
         var b = shuffle(SB), r = shuffle(SR), nb = shuffle(BOTN.blue), nr = shuffle(BOTN.red); P.x = b[0].x; P.z = b[0].z; faceCenter();
-        for (var i = 1; i < P.size; i++)mkMan(b[i].x, b[i].z, 100, 'blue', nb[i - 1], botWpn()); for (i = 0; i < P.size; i++)mkMan(r[i].x, r[i].z, 100, 'red', nr[i], botWpn());
+        for (var i = 1; i < P.size; i++) { var bp = b[i % b.length], jx = i >= b.length ? (Math.random() - .5) * 2.5 : 0, jz = i >= b.length ? (Math.random() - .5) * 2.5 : 0, bn = nb[(i - 1) % nb.length] + (i > nb.length ? ' ' + (Math.floor((i - 1) / nb.length) + 1) : ''); mkMan(bp.x + jx, bp.z + jz, 100, 'blue', bn, botWpn()) } for (i = 0; i < P.size; i++) { var rp = r[i % r.length], rx = i >= r.length ? (Math.random() - .5) * 2.5 : 0, rz = i >= r.length ? (Math.random() - .5) * 2.5 : 0, rn = nr[i % nr.length] + (i >= nr.length ? ' ' + (Math.floor(i / nr.length) + 1) : ''); mkMan(rp.x + rx, rp.z + rz, 100, 'red', rn, botWpn()) }
         jasRound(); banner(P.round + '-raund · 🛒 Xarid vaqti' + (touch ? '' : ' — B'))
       }
       function nextWave() { P.wave++; Object.keys(P.am).forEach(function (k) { if (WP[k] && WP[k].mag) P.res[k] = WP[k].mag * 3 }); var n = 3 + P.wave, hp = 60 + P.wave * 10, nr = BOTN.red; for (var k = 0; k < n; k++) { var c = freeCell(12); mkMan(c.x, c.z, hp, 'red', nr[k % nr.length], botWpn()) } if (P.wave > 1) mkPack(); banner(P.wave + '-toʻlqin! ' + DF().i) }
@@ -19354,7 +19389,7 @@ window.openVers=openVers;
         h += '<nav class="cp-side" aria-label="Menyu"><div class="cp-logo">🪖<b>J3D</b></div>' + [['play', '▶', 'Oʻynash'], ['set', '⚙️', 'Sozlamalar'], ['info', 'ℹ️', 'Qanday oʻynaladi']].map(function (x) { return '<button class="cp-ic' + (CPV === x[0] ? ' on' : '') + '" data-cpv="' + x[0] + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>' }).join('') + '<span class="cp-sp"></span><button class="cp-ic" id="rgBack" title="' + back + '" aria-label="' + back + '">⏻</button></nav>';
         h += '<section class="cp-main"><header class="cp-head"><h1>' + (CPV === 'set' ? 'SOZLAMALAR' : CPV === 'info' ? 'QOʻLLANMA' : 'OʻYNASH') + '</h1></header>';
         if (CPV === 'play') {
-          h += '<div class="cp-bar">' + (CFG.mode === 'team' ? cpSel('size', [[2, '2 × 2'], [4, '4 × 4 · Klassik'], [6, '6 × 6'], [10, '10 × 10 · Katta jang']], 'Jamoa') : '<div class="cp-dd st"><span>Rejim</span><b>' + (on ? '🌐 Onlayn xona' : '🌊 Yolgʻiz jangchi') + '</b></div>') +
+          h += '<div class="cp-bar">' + (CFG.mode === 'team' ? '<label class="cp-dd cp-bot"><span>Nechta bot?</span><input type="number" id="cpBotIn" min="1" max="100" value="' + CFG.size + '" inputmode="numeric" placeholder="1–100"></label>' : '<div class="cp-dd st"><span>Rejim</span><b>' + (on ? '🌐 Onlayn xona' : '🌊 Yolgʻiz jangchi') + '</b></div>') +
           (on ? '' : '<label class="cp-badge"><i>' + DF().i + '</i><span>QIYINLIK</span><select data-sk="diff">' + DIFF.map(function (d, i) { return '<option value="' + i + '"' + (CFG.diff === i ? ' selected' : '') + '>' + d.i + ' ' + d.n + '</option>' }).join('') + '</select></label>') +
           (CFG.mode === 'team' ? cpSel('win', [[3, '3 raund'], [5, '5 raund'], [8, '8 raund']], 'Gʻalaba') : '') + '</div>' +
           '<div class="cp-tabs" role="tablist">' + [['team', 'Jamoaviy'], ['waves', 'Toʻlqinlar'], ['online', 'Onlayn']].map(function (x) { return '<button role="tab" aria-selected="' + (CFG.mode === x[0]) + '" class="' + (CFG.mode === x[0] ? 'on' : '') + '" data-k="mode" data-v="' + x[0] + '">' + x[1] + '</button>' }).join('') + '</div>';
@@ -19364,7 +19399,7 @@ window.openVers=openVers;
         }
         else if (CPV === 'set') { h += '<div class="cp-body"><div class="cp-panel"><div class="rg-lbl">Grafika</div><div class="rg-seg">' + [[0, '⚡ Past'], [1, '✨ Yuqori'], [2, '💎 Ultra']].map(function (x) { return '<button data-k="gfx" data-v="' + x[0] + '" class="' + (CFG.gfx === x[0] ? 'on' : '') + '">' + x[1] + '</button>' }).join('') + '</div>' + muHTML() + '</div></div>' }
         else { h += '<div class="cp-body"><div class="cp-panel"><p class="rg-desc">' + (CFG.mode === 'team' ? 'Sen <b class="t-blue">koʻk jamoa</b>dasan, raqib — <b class="t-red">qizil jamoa</b>. Raund yutsang 🪙 tanga olasan, magazinda yangi qurol, granata va bronejilet ol. ' + (CFG.win || 5) + ' raund yutgan jamoa gʻolib.' : CFG.mode === 'waves' ? 'Yolgʻiz oʻzing qizil askarlarning toʻlqinlariga qarshi. Har toʻlqin oldingisidan qiyinroq.' : 'Doʻstlaring bilan bir xil karta va xona kodini tanla — bitta jangga tushasiz.') + '</p><div class="rg-keys">' + hint + '</div><div class="rg-best">🏆 Toʻlqinlar rekordi: ' + BEST + '</div></div></div>' }
-        h += '<footer class="cp-foot"><span class="cp-fl">' + (on ? (NET.ui === 'create' && NET.room ? '🔑 XONA KODI: ' + onCode() : NET.ui === 'join' ? '🔑 XONAGA QOʻSHILISH' : NET.ui === 'quick' ? '🌐 UMUMIY XONA' : '🔓 DOʻSTLAR QOʻSHILA OLADI') : CFG.mode === 'team' ? '👥 KOʻK JAMOA · ' + CFG.size + ' × ' + CFG.size + ' · ' + (CFG.win || 5) + ' RAUND' : '🌊 TOʻLQINLARGA QARSHI · ' + DF().n.toUpperCase()) + '</span><button class="cp-go" id="rgGo"' + (!on && !sel.length ? ' disabled title="Kamida bitta karta tanla"' : on && (NET.ui || 'choose') === 'choose' ? ' disabled title="Avval xona yarat yoki xonaga qoʻshil"' : '') + '>BOSHLASH</button></footer></section>';
+        h += '<footer class="cp-foot"><span class="cp-fl">' + (on ? (NET.ui === 'create' && NET.room ? '🔑 XONA KODI: ' + onCode() : NET.ui === 'join' ? '🔑 XONAGA QOʻSHILISH' : NET.ui === 'quick' ? '🌐 UMUMIY XONA' : '🔓 DOʻSTLAR QOʻSHILA OLADI') : CFG.mode === 'team' ? '👥 KOʻK JAMOA · ' + CFG.size + ' BOT · ' + (CFG.win || 5) + ' RAUND' : '🌊 TOʻLQINLARGA QARSHI · ' + DF().n.toUpperCase()) + '</span><button class="cp-go" id="rgGo"' + (!on && !sel.length ? ' disabled title="Kamida bitta karta tanla"' : on && (NET.ui || 'choose') === 'choose' ? ' disabled title="Avval xona yarat yoki xonaga qoʻshil"' : '') + '>BOSHLASH</button></footer></section>';
         h += '<aside class="cp-right"><div class="cp-av' + (window.accUser && accUser() && accUser().pic ? ' pic' : '') + '" title="' + nm + '">' + (window.accAvHTML && window.accUser && accUser() ? accAvHTML() : nm.charAt(0).toUpperCase()) + '</div><b class="cp-nm">' + nm + '</b><div class="cp-rank" title="' + rk[1] + '"><span>' + '★'.repeat(Math.min(3, rk[2])) + '</span><em>' + rk[2] + '</em></div><small>' + rk[1] + '</small><small>🏆 ' + BEST + '</small></aside></div>';
         return h
       }
@@ -19377,6 +19412,7 @@ window.openVers=openVers;
         });
         [].forEach.call(o.querySelectorAll('[data-cpall]'), function (b) { b.onclick = function () { CFG.sel = +b.dataset.cpall ? MAPS.map(function (m, i) { return i }) : []; saveCfg(); ov('menu') } });
         [].forEach.call(o.querySelectorAll('select[data-sk]'), function (s) { s.onchange = function () { CFG[s.dataset.sk] = +s.value; saveCfg(); preview(); ov('menu') } });
+        var bi = o.querySelector('#cpBotIn'); if (bi) { var updBot = function (clamp) { var v = parseInt(bi.value, 10); if (isNaN(v)) { if (clamp) { v = CFG.size || 4; bi.value = v } else return } if (v > 100) { v = 100; bi.value = 100 } if (v < 1 && clamp) { v = 1; bi.value = 1 } if (v >= 1 && v <= 100) { CFG.size = v; saveCfg(); var fl = o.querySelector('.cp-fl'); if (fl && CFG.mode === 'team') fl.textContent = '👥 KOʻK JAMOA · ' + CFG.size + ' BOT · ' + (CFG.win || 5) + ' RAUND' } }; bi.oninput = function () { updBot(false) }; bi.onchange = function () { updBot(true); preview() } }
         [].forEach.call(o.querySelectorAll('[data-cpv]'), function (b) { b.onclick = function () { CPV = b.dataset.cpv; ov('menu') } })
       }
       function ov(s) {
