@@ -5425,6 +5425,18 @@
       border-color: var(--sun)
     }
 
+    .on-bots-menu {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin: 10px 0 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .14)
+    }
+
     .cp-dd.st b {
       font-size: .95rem
     }
@@ -19028,7 +19040,7 @@ window.openVers=openVers;
         if (!NET.room) return '<p class="rg-desc">Doʻstlaring bilan birga oʻyna!</p>' + (fbUrl() ? '<p class="rg-warn">Onlayn serverga ulanib boʻlmadi' + (NET.err ? ' (' + esc(NET.err) + ')' : '') + '. Internetni tekshirib, qayta urinib koʻr.</p><button class="rg-btn alt" id="fbRetry">🔄 Qayta ulanish</button>' : '<p class="rg-warn">Onlayn server hali sozlanmagan.' + (NET.err ? '<br>' + esc(NET.err) : '') + '</p>') + '<details class="fb-set"' + (fbUrl() ? '' : ' open') + '><summary>⚙️ Firebase manzili</summary><input id="fbUrl" class="rg-in" placeholder="https://…firebasedatabase.app" value="' + esc(fbUrl()) + '"><button class="rg-btn" id="fbSave">💾 Saqlash va ulanish</button></details>';
         h += (NET.fb ? '<p id="onSt" class="on-st ' + fbStC() + '">' + fbStT() + '</p>' : '') + '<div class="on-pick">' + [['create', '➕', 'Xona yaratish', 'Kod olasan va doʻstingga aytasan'], ['join', '🔑', 'Xonaga qoʻshilish', 'Doʻsting aytgan kodni yozasan']].map(function (x) { return '<button data-onui="' + x[0] + '" class="' + (u === x[0] ? 'on' : '') + '"><i>' + x[1] + '</i><b>' + x[2] + '</b><small>' + x[3] + '</small></button>' }).join('') + '</div>';
         if (u === 'choose') return h + '<p class="rg-desc">Doʻsting bilan oʻynash uchun: biring <b>«Xona yaratish»</b> ni bosib kod oladi, ikkinchingiz <b>«Xonaga qoʻshilish»</b> ni bosib shu kodni yozadi. <b class="t-blue">Koʻk</b> va <b class="t-red">qizil</b> jamoa: dushmanni yengsang 🪙 300 tanga.</p><button class="on-link" id="onQuick">🎲 Yoki notanish oʻyinchilar bilan umumiy xonada oʻyna</button>' + (NET.err ? '<p class="rg-warn">' + esc(NET.err) + '</p>' : '');
-        if (u !== 'join') h += '<button id="onBots" class="rg-btn' + (NET.bots ? '' : ' alt') + '">' + (NET.bots ? '✅' : '⬜') + ' 🤖 Botlarga qarshi birga oʻynash</button>'; h += '<div class="on-row"><label><span class="rg-lbl">Laqabing</span><input id="nNick" class="rg-in" maxlength="14" autocomplete="off" placeholder="Masalan: Lochin" value="' + esc(NET.nick) + '"></label><div><span class="rg-lbl">Jamoa</span>' + segH('nteam', [['auto', '🎲 Avto'], ['blue', '🔵 Koʻk'], ['red', '🔴 Qizil']]) + '</div></div>';
+        if (u !== 'join') { h += '<button id="onBots" class="rg-btn' + (NET.bots ? '' : ' alt') + '">' + (NET.bots ? '✅' : '⬜') + ' 🤖 Botlarga qarshi birga oʻynash</button>'; if (NET.bots) h += '<div class="on-bots-menu"><label class="cp-dd cp-bot"><span>Nechta bot?</span><input type="number" id="cpBotIn" min="1" max="100" value="' + CFG.size + '" inputmode="numeric" placeholder="1–100"></label><label class="cp-badge"><i>' + DF().i + '</i><span>QIYINLIK</span><select data-sk="diff">' + DIFF.map(function (d, i) { return '<option value="' + i + '"' + (CFG.diff === i ? ' selected' : '') + '>' + d.i + ' ' + d.n + '</option>' }).join('') + '</select></label>' + cpSel('win', [[3, '3 raund'], [5, '5 raund'], [8, '8 raund']], 'Gʻalaba uchun raundlar') + '</div>' } h += '<div class="on-row"><label><span class="rg-lbl">Laqabing</span><input id="nNick" class="rg-in" maxlength="14" autocomplete="off" placeholder="Masalan: Lochin" value="' + esc(NET.nick) + '"></label><div><span class="rg-lbl">Jamoa</span>' + segH('nteam', [['auto', '🎲 Avto'], ['blue', '🔵 Koʻk'], ['red', '🔴 Qizil']]) + '</div></div>';
         if (u === 'create') { var c = onCode(); NET.code = c; h += '<div class="on-code"><small>XONA KODI</small><b id="onCodeT">' + c + '</b><div class="on-cb"><button id="onCopy">📋 Nusxa olish</button><button id="onNew">🔄 Yangi kod</button></div><p>1) Shu kodni doʻstingga ayt. 2) Pastdan kartani tanla. 3) «BOSHLASH» ni bos — doʻsting kodni yozib, sening oldingga tushadi.</p></div>' }
         else if (u === 'join') h += '<div class="on-join"><span class="rg-lbl">Doʻsting aytgan kod</span><input id="nCode" class="rg-in on-in" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="D7KQ2" value="' + esc(String(NET.code || '').toUpperCase()) + '"><p id="onMap" class="on-map"></p></div>';
         else h += '<p class="rg-desc small">🎲 Umumiy xona: pastdan kartani tanla va «BOSHLASH» ni bos. Shu kartani tanlagan hamma oʻyinchi bilan birga oʻynaysan.</p>';
@@ -19389,8 +19401,8 @@ window.openVers=openVers;
         h += '<nav class="cp-side" aria-label="Menyu"><div class="cp-logo">🪖<b>J3D</b></div>' + [['play', '▶', 'Oʻynash'], ['set', '⚙️', 'Sozlamalar'], ['info', 'ℹ️', 'Qanday oʻynaladi']].map(function (x) { return '<button class="cp-ic' + (CPV === x[0] ? ' on' : '') + '" data-cpv="' + x[0] + '" title="' + x[2] + '" aria-label="' + x[2] + '">' + x[1] + '</button>' }).join('') + '<span class="cp-sp"></span><button class="cp-ic" id="rgBack" title="' + back + '" aria-label="' + back + '">⏻</button></nav>';
         h += '<section class="cp-main"><header class="cp-head"><h1>' + (CPV === 'set' ? 'SOZLAMALAR' : CPV === 'info' ? 'QOʻLLANMA' : 'OʻYNASH') + '</h1></header>';
         if (CPV === 'play') {
-          h += '<div class="cp-bar">' + (CFG.mode === 'team' ? '<label class="cp-dd cp-bot"><span>Nechta bot?</span><input type="number" id="cpBotIn" min="1" max="100" value="' + CFG.size + '" inputmode="numeric" placeholder="1–100"></label>' : '<div class="cp-dd st"><span>Rejim</span><b>' + (on ? '🌐 Onlayn xona' : '🌊 Yolgʻiz jangchi') + '</b></div>') +
-          (on ? '' : '<label class="cp-badge"><i>' + DF().i + '</i><span>QIYINLIK</span><select data-sk="diff">' + DIFF.map(function (d, i) { return '<option value="' + i + '"' + (CFG.diff === i ? ' selected' : '') + '>' + d.i + ' ' + d.n + '</option>' }).join('') + '</select></label>') +
+          h += '<div class="cp-bar">' + '<div class="cp-dd st"><span>Rejim</span><b>' + (on ? '🌐 Onlayn' : CFG.mode === 'team' ? '👥 Jamoaviy' : '🌊 Yolgʻiz jangchi') + '</b></div>' +
+          (CFG.mode === 'team' || on ? '' : '<label class="cp-badge"><i>' + DF().i + '</i><span>QIYINLIK</span><select data-sk="diff">' + DIFF.map(function (d, i) { return '<option value="' + i + '"' + (CFG.diff === i ? ' selected' : '') + '>' + d.i + ' ' + d.n + '</option>' }).join('') + '</select></label>') +
           (CFG.mode === 'team' ? cpSel('win', [[3, '3 raund'], [5, '5 raund'], [8, '8 raund']], 'Gʻalaba') : '') + '</div>' +
           '<div class="cp-tabs" role="tablist">' + [['team', 'Jamoaviy'], ['waves', 'Toʻlqinlar'], ['online', 'Onlayn']].map(function (x) { return '<button role="tab" aria-selected="' + (CFG.mode === x[0]) + '" class="' + (CFG.mode === x[0] ? 'on' : '') + '" data-k="mode" data-v="' + x[0] + '">' + x[1] + '</button>' }).join('') + '</div>';
           h += '<div class="cp-body">' + (on ? '<div class="cp-online">' + onlineHTML() + '</div>' : '') +
