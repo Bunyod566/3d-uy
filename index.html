@@ -10478,6 +10478,7 @@
     var ROOMS = [['Mehmonxona', 0, 0, 12, 12], ['Oshxona', 12, 0, 9, 12], ['Yotoqxona', 21, 0, 9, 12], ['Hammom', 0, 12, 9, 8], ['Tualet', 9, 12, 6, 8], ['Koridor', 15, 12, 15, 8]];
     var FLOORS = ['#f1e3c8', '#cfe0f2', '#d4e9cf', '#f0d3da', '#ddd5f0', '#f2edc2'];
     var W = 30, H = 32, items = [], gs = {}, sel = null, cat = 0, uid = 1, floors = [0, 1, 2, 3, 4, 5], wall = 0, drag = null, down = null, f2 = false, curL = 0, FH = 3, floors2 = [1, 3, 5, 0, 2, 4, 1], wcols = [{}, {}], pt = 'f', pcs = false;
+    try { var ob = localStorage.getItem('uy3d-onbk'); if (ob !== null) { if (ob) localStorage.setItem('uy3d-v1', ob); else localStorage.removeItem('uy3d-v1'); localStorage.removeItem('uy3d-onbk') } } catch (e) { }
     try { var s = JSON.parse(localStorage.getItem('uy3d-v1') || 'null'); if (s) { items = s.items || []; floors = s.floors || floors; f2 = !!s.f2; floors2 = s.floors2 || floors2; wcols = s.wcols || wcols; pcs = !!s.pcs; uid = items.reduce(function (m, i) { return Math.max(m, i.id + 1) }, 1) } } catch (e) { }
     function save() { if (window.__accSwitch) return; try { localStorage.setItem('uy3d-v1', JSON.stringify({ items: items, floors: floors, floors2: floors2, wcols: wcols, pcs: pcs, f2: f2 })) } catch (e) { } }
     function find(id) { return items.filter(function (i) { return i.id === id })[0] }
@@ -13706,7 +13707,7 @@
     function accLoad(o) { ACC_KEYS.forEach(function (k) { try { if (o && o[k] != null) localStorage.setItem(k, o[k]); else localStorage.removeItem(k) } catch (e) { } }) }
     function accUser() { var s = accSess(), d = accDB(); return s && d.users[s] ? d.users[s] : null }
     /* hozirgi oʻyinni akkauntga yozib qoʻyish */
-    function accSync() { if (window.__accSwitch) return; var s = accSess(); if (!s) return; try { lsave(); save() } catch (e) { } var d = accDB(); if (!d.users[s]) return; d.users[s].data = accSnap(); d.users[s].seen = Date.now(); accSaveDB(d); if (window.__clReady) clPush(true); else clPull().catch(function () { }) }
+    function accSync() { if (window.__onGuest) return; if (window.__accSwitch) return; var s = accSess(); if (!s) return; try { lsave(); save() } catch (e) { } var d = accDB(); if (!d.users[s]) return; d.users[s].data = accSnap(); d.users[s].seen = Date.now(); accSaveDB(d); if (window.__clReady) clPush(true); else clPull().catch(function () { }) }
     async function accHash(salt, pw) {
       var t = salt + '|' + pw; try { if (window.crypto && crypto.subtle) { var b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return 's2:' + Array.from(new Uint8Array(b)).map(function (x) { return (x < 16 ? '0' : '') + x.toString(16) }).join('') } } catch (e) { }
       var h1 = 0x811c9dc5, h2 = 0x1234567; for (var r = 0; r < 2000; r++)for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); h1 = Math.imul(h1 ^ c, 16777619) >>> 0; h2 = Math.imul(h2 ^ (c + r), 2246822519) >>> 0 } return 'f1:' + h1.toString(16) + h2.toString(16)
@@ -13872,6 +13873,142 @@
       var hs = document.getElementById('svHome') || document.getElementById('acHome'); if (hs) { var hb = document.createElement('button'); hb.id = 'uiHome'; hb.className = 'ac-hb'; hb.onclick = next; hs.parentNode.insertBefore(hb, hs.nextSibling) }
       var ls = document.getElementById('lhSv') || document.getElementById('lhAcc'); if (ls) { var lb = document.createElement('button'); lb.id = 'lhTh'; lb.className = 'lh-b'; lb.onclick = function (e) { next(); if (e.detail > 0) lb.blur() }; ls.parentNode.insertBefore(lb, ls.nextSibling) }
       apply(); setInterval(apply, 300000)
+    })();
+
+    /* ===================== ONLAYN: doʻstlar bilan uy qurish va mashina haydash ===================== */
+    (function () {
+      var S = null, mic = null, track = null, down = false, ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', LIB = ['https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js'];
+      var st = document.createElement('style');
+      st.textContent = '#onM{position:fixed;inset:0;z-index:97;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(8,12,30,.72);font-family:Inter,sans-serif}#onM.show{display:flex}.on-bx{width:min(380px,100%);max-height:100%;overflow:auto;background:#161d33;color:#fff;border-radius:20px;padding:20px;text-align:center}.on-bx h2{margin:0 0 14px}.on-bx button,.on-bx input{width:100%;min-height:46px;margin-top:8px;border:0;border-radius:12px;font:700 1rem Inter,sans-serif}.on-bx button{background:#3b82f6;color:#fff;cursor:pointer}.on-bx button.g{background:#2d3558}.on-bx button.ok{background:#1f9d55}.on-bx input{box-sizing:border-box;text-align:center;letter-spacing:4px;text-transform:uppercase;background:#0d1224;color:#fff;-webkit-user-select:text;user-select:text}.on-code{font:900 2.4rem Inter,sans-serif;letter-spacing:8px;background:#0d1224;border-radius:14px;padding:12px}.on-two{display:flex;gap:8px}.on-err{color:#ff9b9b;min-height:1.2em;margin-top:8px}#onP{position:fixed;right:8px;top:42%;z-index:55;display:none;width:min(260px,66vw);white-space:nowrap;font:700 .82rem Inter,sans-serif;color:#fff}#onP.show{display:block}#onP .hd{display:flex;gap:5px;align-items:center;background:rgba(10,14,32,.78);border-radius:12px;padding:6px 8px}#onP .hd span{flex:1}#onP button{min-width:34px;height:34px;border:0;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;cursor:pointer;touch-action:none}#onP button.t{background:#d63b4b}#onLog div{white-space:normal;margin-top:3px;padding:3px 8px;border-radius:8px;background:rgba(10,14,32,.6);word-break:break-word}#onIn{display:none;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border:0;border-radius:9px;background:#0d1224;color:#fff;font:inherit;-webkit-user-select:text;user-select:text}#onP.chat #onIn{display:block}#onSp{color:#7dffb8;text-shadow:0 1px 3px #000}';
+      document.head.appendChild(st);
+      var M = document.createElement('div'); M.id = 'onM'; M.innerHTML = '<div class="on-bx" id="onB"></div>'; document.body.appendChild(M);
+      var P = document.createElement('div'); P.id = 'onP'; P.innerHTML = '<div class="hd"><span id="onT"></span><button id="onC" title="Chat (Enter)">💬</button><button id="onV" title="V ni ushlab gapir">🎙️</button><button id="onX" title="Chiqish">✖</button></div><div id="onSp"></div><div id="onLog"></div><input id="onIn" maxlength="100" placeholder="Xabar… (Enter)">'; document.body.appendChild(P);
+      var $ = function (id) { return document.getElementById(id) };
+      function newCode() { var c = ''; for (var i = 0; i < 5; i++) c += ABC[Math.random() * ABC.length | 0]; return c }
+      function nick() { var u = null; try { u = accUser() } catch (e) { } var n = u && u.name; try { n = n || localStorage.getItem('jang-nick') } catch (e) { } return String(n || 'Mehmon').slice(0, 14) }
+      function sdk() { if (window.firebase && firebase.database) return Promise.resolve(); return LIB.reduce(function (p, u) { return p.then(function () { return new Promise(function (ok, no) { var s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = function () { s.remove(); no(new Error('net')) }; document.head.appendChild(s) }) }) }, Promise.resolve()) }
+      function ref(p) { return S.db.ref('jangchilar/rooms/uy-' + S.code + p) }
+      function wrap(d) { return { d: d, ts: firebase.database.ServerValue.TIMESTAMP } }
+      function house() { return localStorage.getItem('uy3d-v1') || '' }
+      /* uyni sahifani yangilamasdan qayta qurish */
+      function apply(str) {
+        var s; try { s = JSON.parse(str) } catch (e) { return } if (!s || !Array.isArray(s.items)) return;
+        items.forEach(function (i) { var g = gs[i.id]; if (g && g.parent) g.parent.remove(g) }); gs = {}; sel = null;
+        items = s.items.filter(function (i) { return i && CATS[i.c] && CATS[i.c].items[i.i] }); floors = s.floors || floors; floors2 = s.floors2 || floors2; wcols = s.wcols || wcols; pcs = !!s.pcs; uid = items.reduce(function (m, i) { return Math.max(m, i.id + 1) }, 1);
+        if (s.f2 && !f2) makeF2(); rooms(); applyWalls(); items.forEach(build); ui(); save()
+      }
+      function connect(c, host) {
+        return sdk().then(function () {
+          if (!firebase.apps.length) firebase.initializeApp({ databaseURL: CL_DB }); var db = firebase.database();
+          return Promise.race([db.ref('jangchilar/rooms/uy-' + c + '-h/house').once('value'), new Promise(function (_, no) { setTimeout(function () { no(new Error('net')) }, 10000) })]).then(function (snap) {
+            var h = snap.val(); if (!host && !(h && h.d)) throw new Error('none'); start(db, c, host, h)
+          })
+        })
+      }
+      function start(db, c, host, h) {
+        if (S) leave(); save();
+        S = { db: db, code: c, host: host, id: Math.random().toString(36).slice(2, 9), peers: {}, obj: {}, pcs: {}, off: 0, t0: Date.now(), seen: house(), bk: house(), pend: null, n: 0 };
+        db.ref('.info/serverTimeOffset').once('value').then(function (x) { if (S) { S.off = x.val() || 0 } });
+        if (!host) { localStorage.setItem('uy3d-onbk', S.bk); window.__onGuest = true; apply(h.d.s); S.seen = house() } else ref('-h/house').set(wrap({ by: S.id, s: S.seen }));
+        ref('/' + S.id).onDisconnect().remove(); ref('-s-' + S.id).onDisconnect().remove();
+        ref('').on('value', function (x) { if (S) S.peers = x.val() || {} });
+        ref('-h/house').on('value', function (x) { var v = x.val(); if (S && v && v.d && v.d.by !== S.id) S.pend = v.d.s });
+        ref('-c').limitToLast(12).on('child_added', function (x) { var v = x.val(); if (S && v && v.d && v.ts >= S.t0 + S.off - 3000) line(v.d.n, v.d.m) });
+        ref('-s-' + S.id).on('child_added', function (x) { var v = x.val(); x.ref.remove(); if (S && v && v.d) recv(v.d) });
+        S.iv = setInterval(tick, 150); P.classList.add('show'); getMic()
+      }
+      function leave() {
+        if (!S) return; talk(false); clearInterval(S.iv); var alone = !others().length;
+        ref('').off(); ref('-h/house').off(); ref('-c').off(); ref('-s-' + S.id).off(); ref('/' + S.id).remove(); ref('-s-' + S.id).remove(); if (alone) { ref('-h/house').remove(); ref('-c').remove() }
+        Object.keys(S.pcs).forEach(drop); Object.keys(S.obj).forEach(unshow);
+        if (!S.host) { window.__onGuest = false; if (S.bk) apply(S.bk); else { apply('{"items":[]}') } localStorage.removeItem('uy3d-onbk') }
+        S = null; if (mic) mic.getTracks().forEach(function (t) { t.stop() }); mic = track = null; P.classList.remove('show', 'chat'); $('onLog').textContent = ''; $('onSp').textContent = ''
+      }
+      function others() { if (!S) return []; var now = Date.now() + S.off; return Object.keys(S.peers).filter(function (k) { var p = S.peers[k]; return k !== S.id && p && p.d && now - p.ts < 15000 }) }
+      function tick() {
+        if (!S) return; var drv = drive.on, away = typeof ABR !== 'undefined' && ABR, m = away ? 'away' : drv ? 'drive' : play ? 'walk' : 'build', o = drv ? EVG : ch;
+        ref('/' + S.id).set(wrap({ n: nick(), m: m, x: +o.position.x.toFixed(2), y: +o.position.y.toFixed(2), z: +o.position.z.toFixed(2), r: +o.rotation.y.toFixed(2), t: track && track.enabled ? 1 : 0 }));
+        if (S.pend !== null && !down) { var p = S.pend; S.pend = null; if (p !== house()) apply(p); S.seen = house() }
+        else { if (++S.n % 7 === 0) save(); var cur = house(); if (cur !== S.seen) { S.seen = cur; ref('-h/house').set(wrap({ by: S.id, s: cur })) } }
+        var ks = others(), sp = [];
+        ks.forEach(function (k) { var d = S.peers[k].d; if (d.t) sp.push(d.n); if (window.RTCPeerConnection) { pc(k); if (S.id < k) offer(k) } });
+        Object.keys(S.pcs).forEach(function (k) { if (ks.indexOf(k) < 0) drop(k) });
+        $('onT').textContent = '🌐 ' + S.code + ' · ' + (ks.length + 1) + ' 👤'; $('onSp').textContent = sp.length ? '🎙️ ' + sp.join(', ') : ''
+      }
+      /* doʻstlarning personaji va mashinasi */
+      function label(t) { var c = document.createElement('canvas'); c.width = 256; c.height = 64; var g = c.getContext('2d'); g.fillStyle = 'rgba(10,14,32,.75)'; g.fillRect(0, 8, 256, 48); g.fillStyle = '#fff'; g.font = '700 30px Inter, sans-serif'; g.textAlign = 'center'; g.fillText(String(t).slice(0, 14), 128, 43); var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false })); s.scale.set(2.4, .6, 1); return s }
+      function unshow(k) { var o = S.obj[k]; if (o) { scene.remove(o.g); delete S.obj[k] } }
+      function make(k, d) {
+        var g = new THREE.Group(), body; try { body = (d.m === 'drive' ? EVG : ch).clone(true) } catch (e) { body = new THREE.Mesh(new THREE.BoxGeometry(1, 1.6, 1), new THREE.MeshLambertMaterial({ color: 0x3b82f6 })); body.position.y = .8 }
+        if (d.m === 'drive' || d.m === 'walk') { body.position.set(0, body.isMesh ? .8 : 0, 0); body.rotation.set(0, 0, 0) }
+        var lights = []; body.traverse(function (x) { if (x.isLight) lights.push(x) }); lights.forEach(function (x) { x.parent.remove(x) }); body.visible = true;
+        var l = label(d.n); l.position.y = d.m === 'drive' ? 2.8 : 2.3; g.add(body, l); g.position.set(d.x, d.y, d.z); scene.add(g); return S.obj[k] = { g: g, m: d.m }
+      }
+      (function frame() {
+        requestAnimationFrame(frame); if (!S) return; var ks = others();
+        Object.keys(S.obj).forEach(function (k) { if (ks.indexOf(k) < 0) unshow(k) });
+        ks.forEach(function (k) {
+          var d = S.peers[k].d, o = S.obj[k]; if (d.m !== 'walk' && d.m !== 'drive') { if (o) unshow(k); return }
+          if (o && o.m !== d.m) { unshow(k); o = null } if (!o) o = make(k, d);
+          var t = new THREE.Vector3(d.x, d.y, d.z); if (o.g.position.distanceTo(t) > 12) o.g.position.copy(t); else o.g.position.lerp(t, .2);
+          o.g.children[0].rotation.y = d.r
+        })
+      })();
+      /* ovozli chat (WebRTC): V ni ushlab gapiriladi */
+      function getMic() { if (mic || !navigator.mediaDevices) return; navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(function (s) { mic = s; track = s.getAudioTracks()[0]; track.enabled = false; if (S) Object.keys(S.pcs).forEach(function (k) { var o = S.pcs[k]; if (o.tr) o.tr.sender.replaceTrack(track) }) }, function () { line('⚠️', 'Mikrofonga ruxsat berilmadi') }) }
+      function talk(on) { if (track) track.enabled = !!on; $('onV').classList.toggle('t', !!(on && track)) }
+      function send(to, k, d) { if (S) ref('-s-' + to).push(wrap({ f: S.id, k: k, d: JSON.stringify(d) })) }
+      function pc(id) {
+        var o = S.pcs[id]; if (o) return o; var c = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); o = S.pcs[id] = { c: c, tr: null, q: [], ok: false, off: false };
+        c.onicecandidate = function (e) { if (e.candidate) send(id, 'c', e.candidate.toJSON()) };
+        c.ontrack = function (e) { var a = o.a || (o.a = document.createElement('audio')); a.autoplay = true; a.srcObject = e.streams[0] || new MediaStream([e.track]); document.body.appendChild(a); a.play().catch(function () { }) };
+        c.onconnectionstatechange = function () { if (c.connectionState === 'failed') drop(id) }; return o
+      }
+      function drop(id) { var o = S && S.pcs[id]; if (!o) return; o.c.close(); if (o.a) o.a.remove(); delete S.pcs[id] }
+      function offer(id) { var o = pc(id); if (o.off) return; o.off = true; o.tr = o.c.addTransceiver('audio', { direction: 'sendrecv' }); if (track) o.tr.sender.replaceTrack(track); o.c.createOffer().then(function (d) { return o.c.setLocalDescription(d).then(function () { send(id, 'o', { type: d.type, sdp: d.sdp }) }) }) }
+      function recv(m) {
+        var id = m.f, d = JSON.parse(m.d), o = pc(id), c = o.c; function flush() { o.ok = true; o.q.splice(0).forEach(function (x) { c.addIceCandidate(x).catch(function () { }) }) }
+        if (m.k === 'o') c.setRemoteDescription(d).then(function () { o.tr = c.getTransceivers()[0]; o.tr.direction = 'sendrecv'; return o.tr.sender.replaceTrack(track) }).then(function () { return c.createAnswer() }).then(function (a) { return c.setLocalDescription(a).then(function () { send(id, 'a', { type: a.type, sdp: a.sdp }) }) }).then(flush).catch(function () { });
+        else if (m.k === 'a') c.setRemoteDescription(d).then(flush).catch(function () { });
+        else if (o.ok) c.addIceCandidate(d).catch(function () { }); else o.q.push(d)
+      }
+      /* chat va tugmalar */
+      function line(n, m) { var d = document.createElement('div'); d.textContent = n + ': ' + String(m).slice(0, 100); $('onLog').appendChild(d); while ($('onLog').children.length > 5) $('onLog').firstChild.remove(); setTimeout(function () { d.remove() }, 12000) }
+      function chat(open) { if (!S) return; var i = $('onIn'); if (open) { keys = {}; P.classList.add('chat'); i.value = ''; i.focus() } else { var t = i.value.trim(); if (t) ref('-c').push(wrap({ n: nick(), m: t.slice(0, 100) })); P.classList.remove('chat'); i.blur() } }
+      function inRg() { var r = $('rg'); return !!(r && r.offsetParent !== null && getComputedStyle(r).visibility !== 'hidden' && getComputedStyle(r).display !== 'none') || !!(r && r.getClientRects().length) }
+      window.addEventListener('keydown', function (e) {
+        if (M.classList.contains('show')) { if (e.key === 'Escape') M.classList.remove('show'); e.stopImmediatePropagation(); return }
+        if (!S || inRg()) return; var k = e.key.toLowerCase(), a = document.activeElement;
+        if (a === $('onIn')) { e.stopImmediatePropagation(); if (k === 'enter') { e.preventDefault(); chat(false) } else if (k === 'escape') { a.value = ''; chat(false) } return }
+        if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+        if (k === 'v' || k === 'м') { e.preventDefault(); e.stopImmediatePropagation(); talk(true) } else if (k === 'enter' && !(a && a.tagName === 'BUTTON')) { e.preventDefault(); e.stopImmediatePropagation(); chat(true) }
+      }, true);
+      window.addEventListener('keyup', function (e) { var k = e.key.toLowerCase(); if (k === 'v' || k === 'м') talk(false) }, true);
+      window.addEventListener('blur', function () { talk(false) });
+      window.addEventListener('pointerdown', function (e) { down = e.target.tagName === 'CANVAS' }, true); window.addEventListener('pointerup', function () { down = false }, true); window.addEventListener('pointercancel', function () { down = false }, true);
+      $('onC').onclick = function () { chat(!P.classList.contains('chat')) }; $('onX').onclick = function () { if (confirm('Xonadan chiqasanmi?')) leave() };
+      $('onV').onpointerdown = function (e) { e.preventDefault(); talk(true) }; $('onV').onpointerup = $('onV').onpointerleave = $('onV').onpointercancel = function () { talk(false) };
+      /* modal oyna */
+      var code = '';
+      function view(v, err) {
+        var h = '<h2>🌐 Onlayn</h2>';
+        if (S) h += '<div class="on-code">' + S.code + '</div><div class="on-two"><button class="g" data-a="copy">📋 Nusxalash</button></div><p>Ulandingiz. Endi «Uy qurish» yoki «Mashinada hayda» ga kiring.</p><button data-a="close">▶ Oʻynash</button><button class="g" data-a="leave">Xonadan chiqish</button>';
+        else if (v === 'create') h += '<div class="on-code">' + code + '</div><div class="on-two"><button class="g" data-a="new">🔄 Yangi kod</button><button class="g" data-a="copy">📋 Nusxalash</button></div><p>Kodni doʻstingga yubor.</p><button class="ok" data-a="host">▶ Boshlash</button><button class="g" data-a="menu">← Ortga</button>';
+        else if (v === 'join') h += '<input id="onJ" maxlength="5" placeholder="KOD" autocomplete="off"><button class="ok" data-a="go">▶ Qoʻshilish</button><button class="g" data-a="menu">← Ortga</button>';
+        else h += '<button data-a="create">➕ Xona yaratish</button><button data-a="join">🔑 Xonaga qoʻshilish</button><button class="g" data-a="close">Yopish</button>';
+        $('onB').innerHTML = h + '<div class="on-err">' + (err || '') + '</div>'
+      }
+      function fail(v, e) { view(v, e && e.message === 'none' ? 'Bunday xona topilmadi. Kodni tekshir.' : 'Ulanib boʻlmadi. Internet va Firebase qoidalarini tekshir.') }
+      $('onB').addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-a]'); if (!b) return; var a = b.dataset.a;
+        if (a === 'close') M.classList.remove('show'); else if (a === 'menu' || a === 'join') view(a);
+        else if (a === 'create' || a === 'new') { code = newCode(); view('create') }
+        else if (a === 'copy') { var c = S ? S.code : code; if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { b.textContent = '✅ Nusxalandi' }, function () { b.textContent = c }); else b.textContent = c }
+        else if (a === 'leave') { leave(); view('menu') }
+        else if (a === 'host') { b.disabled = true; b.textContent = 'Ulanmoqda…'; connect(code, true).then(function () { view() }, function (x) { fail('create', x) }) }
+        else if (a === 'go') { var j = $('onJ').value.trim().toUpperCase(); if (j.length !== 5) return view('join', 'Kod 5 ta belgidan iborat'); b.disabled = true; b.textContent = 'Ulanmoqda…'; connect(j, false).then(function () { view() }, function (x) { fail('join', x) }) }
+      });
+      setTimeout(function () { var lg = document.querySelector('#home .langs'); if (!lg) return; var b = document.createElement('button'); b.type = 'button'; b.id = 'onHome'; b.className = 'verB'; b.textContent = '🌐 Onlayn'; b.onclick = function () { view('menu'); M.classList.add('show') }; lg.appendChild(b) }, 0)
     })();
 
     /* ===================== PROFILNI BOSHQARISH: ism, parol, rasm, akkauntni oʻchirish ===================== */
@@ -18022,7 +18159,8 @@ var VERS=[
  {t:'Birinchi versiya bosh sahifada',a:['Sentyabrdagi birinchi versiya bosh sahifada, oʻzgarishsiz','Sayt internetda: 3d-uy.vercel.app']},
  {t:'Yangi mashinalar va dvigatel',a:['4 ta yangi mashina: Muskul-kar, Shahar SUV, Elektro krossover, Retro Turbo','Dvigatelni sotib olish va 8 darajagacha kuchaytirish','Penalti va basketbolda cheksiz tanga xatosi tuzatildi','Versiyalar tarixi — shu sahifa']},
  {t:'Versiyalarni oʻynash',a:['Versiyalar roʻyxatida rasmlar','«Oʻynash» tugmasi: eski versiyani ochib oʻynasa boʻladi','Eski versiyalar hozirgi uying va tangalaringga tegmaydi','«Versiyalar» tugmasi bosh sahifaning tepasida','Bosh sahifadagi «Birinchi versiya» tugmasi oʻrniga — Versiyalar oynasi','Sayt yangi manzilda: 3d-uy.vercel.app']},
- {t:'Tomorqa',a:['Hovlida bogʻ: 6 ta joʻyak, qoʻriqchi va suv bochkasi','Urugʻ ek, sugʻor, hosilni yigʻ — yomgʻir oʻzi sugʻoradi','6 xil ekin: sabzi, pomidor, makkajoʻxori, qulupnay, qovoq, tarvuz','Hosilni sotib tanga topasan yoki yeb kuch olasan','Telefonda «Tomorqa» ilovasi, yangi vazifa va 2 ta yutuq']}
+ {t:'Tomorqa',a:['Hovlida bogʻ: 6 ta joʻyak, qoʻriqchi va suv bochkasi','Urugʻ ek, sugʻor, hosilni yigʻ — yomgʻir oʻzi sugʻoradi','6 xil ekin: sabzi, pomidor, makkajoʻxori, qulupnay, qovoq, tarvuz','Hosilni sotib tanga topasan yoki yeb kuch olasan','Telefonda «Tomorqa» ilovasi, yangi vazifa va 2 ta yutuq']},
+ {t:'Onlayn uy va shahar',a:['Bosh sahifada «Onlayn»: xona yaratish va kod bilan qoʻshilish','Doʻst bilan birga uy qurish, bir-birining personaji va mashinasini koʻrish','Onlayn ovozli va matnli chat','Jangchilar 3D: chat, ovozli chat va botlarga qarshi birga oʻynash (1–100 bot)','Shaharda svetoforlar va qizil chiroq jarimasi','Saqlash slotlari, qorongʻi rejim, bulutdagi akkaunt, Inter shrifti']}
 ];
 var css=document.createElement('style');css.textContent=
  '.langs button.verB{background:linear-gradient(135deg,#4a3f8f,#6a4fc8);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 -3px 0 #2f2770;cursor:pointer}.langs button.verB:hover{filter:brightness(1.15)}'+
