@@ -10037,6 +10037,9 @@
     .bt-n input { width: 160px; border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; padding: 6px 10px; background: rgba(0, 0, 0, .25); color: #fff; font: 700 1.2rem Inter, sans-serif; -webkit-user-select: text; user-select: text }
     #btHud { position: absolute; left: 50%; top: calc(64px + var(--safe-t)); transform: translateX(-50%); z-index: 6; padding: 6px 14px; border-radius: 999px; background: rgba(10, 14, 32, .7); color: #fff; font: 700 .9rem Inter, sans-serif; white-space: nowrap; pointer-events: none }
     #rg:not(.playing) #btHud { display: none }
+      select#bGq.tb.lbl { width: auto; max-width: 190px; height: 40px; padding: 0 8px; border: 2px solid rgba(255,255,255,.35); border-radius: 12px; background-color: #2a3560; color: #fff; font: 700 .85rem Inter, sans-serif; cursor: pointer }
+    select#bGq option { background: #1a2236; color: #fff }
+    @media (max-width: 1500px) { select#bGq.tb.lbl { width: auto; max-width: 150px; font-size: .78rem } }
   </style>
 </head>
 
@@ -10103,8 +10106,7 @@
     </div>
     <div class="tools glass" role="toolbar" aria-label="Asboblar">
       <button id="bNight" class="tb lbl" data-i="🌗" title="Kun / tun">Kun</button>
-      <button id="bWx" class="tb lbl" data-i="🌦️" title="Ob-havo">Ob-havo: yoʻq</button><button id="bGq" class="tb lbl"
-        data-i="✨" title="Grafika sifati">Grafika: Oʻrta</button>
+      <button id="bWx" class="tb lbl" data-i="🌦️" title="Ob-havo">Ob-havo: yoʻq</button><select id="bGq" class="tb lbl" title="Grafika sifati" aria-label="Grafika sifati"><option value="0">✨ Past · 560p</option><option value="1" selected>✨ Oʻrta · 790p</option><option value="2">✨ Yuqori · 1080p HD</option><option value="3">✨ Ultra · 1480p HD</option><option value="4">✨ MAX · 4K</option></select>
       <button id="bWall" class="tb lbl" data-i="🧱" title="Devor balandligi">Devorlar: baland</button>
       <button id="bPaint" class="tb lbl" data-i="🎨" title="Pol va devorni boʻyash">Boʻyash</button>
       <button id="bCol" class="tb lbl" data-i="👕" title="Personaj kiyimi">Kiyim</button>
@@ -10489,8 +10491,11 @@
     var scene = new THREE.Scene(); scene.background = new THREE.Color('#b9e0ff'); scene.fog = new THREE.Fog('#b9e0ff', 70, 170);
     var cam = new THREE.PerspectiveCamera(45, 1, .1, 300); cam.position.set(15, 28, 34);
     var GQ = 1; try { var gq0 = localStorage.getItem('uy3d-gq'); if (gq0 !== null) GQ = Math.max(0, Math.min(4, +gq0 || 0)) } catch (e) { }
+    /* grafika darajasi = chiziladigan rasm balandligi (piksel) */
+    var RES = [560, 790, 1080, 1480, 2160];
+    function gqPR(w, h) { return Math.max(.4, Math.min(5, RES[GQ] / (Math.min(w || innerWidth, h || innerHeight) || 720))) }
     if (GQ >= 3) { scene.fog.near = GQ > 3 ? 125 : 105; scene.fog.far = GQ > 3 ? 310 : 260; cam.far = 520; cam.updateProjectionMatrix() }
-    var rd = new THREE.WebGLRenderer({ antialias: GQ > 0, powerPreference: 'high-performance' }); rd.shadowMap.enabled = true; rd.shadowMap.type = GQ > 0 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; rd.setPixelRatio(GQ === 4 ? Math.min(3, Math.max(devicePixelRatio, 1.5)) : Math.min(devicePixelRatio, [1, 1.5, 2, 2][GQ])); view.appendChild(rd.domElement);
+    var rd = new THREE.WebGLRenderer({ antialias: GQ > 0, powerPreference: 'high-performance' }); rd.shadowMap.enabled = true; rd.shadowMap.type = GQ > 0 ? THREE.PCFSoftShadowMap : THREE.PCFShadowMap; rd.setPixelRatio(gqPR(view.clientWidth, view.clientHeight)); view.appendChild(rd.domElement);
     var ctl = new THREE.OrbitControls(cam, rd.domElement); ctl.target.set(15, 0, 10); ctl.maxPolarAngle = 1.5; ctl.minDistance = 8; ctl.maxDistance = 80; ctl.enableDamping = true;
     var hemi = new THREE.HemisphereLight(0xffffff, 0x8899aa, .75); scene.add(hemi);
     var sun = new THREE.DirectionalLight(0xfff3e2, .7); sun.position.set(10, 30, 20); sun.castShadow = true; var SHQ = !matchMedia('(pointer:coarse)').matches, SMS = [1024, 2048, SHQ ? 4096 : 2048, SHQ ? 4096 : 2048, SHQ ? 4096 : 2048][GQ]; sun.shadow.mapSize.set(SMS, SMS); sun.shadow.bias = -0.0003; sun.shadow.normalBias = 0.02;
@@ -10946,7 +10951,7 @@
     };
     document.getElementById('bClr').onclick = function () { if (items.length && askClr()) { items.forEach(function (i) { gs[i.id].parent.remove(gs[i.id]) }); gs = {}; items = []; sel = null; save(); ui() } };
     document.addEventListener('keydown', function (e) { if (e.key === 'Delete' || e.key === 'Backspace') { if (sel) { e.preventDefault(); del() } } else if ((e.key === 'r' || e.key === 'R') && sel) rot(e.shiftKey ? -45 : 45); else if (e.key === ']' && sel) rot(15); else if (e.key === '[' && sel) rot(-15) });
-    function fit() { var w = view.clientWidth, h = view.clientHeight; rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix() }
+    function fit() { var w = view.clientWidth, h = view.clientHeight; rd.setPixelRatio(gqPR(w, h)); rd.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix() }
     window.addEventListener('resize', fit);
     rooms(); applyWalls(); if (f2) makeF2(); items.forEach(build); pal(); ui(); fit();
     function makeF2() {
@@ -12956,7 +12961,7 @@
     /* ===================== GRAFIKA SIFATI va videokarta charchasa himoya ===================== */
     if (GQ === 0) { CLOUDS.forEach(function (c) { c.visible = false }) }
     (function () {
-      var b = document.getElementById('bGq'), N = ['Past', 'Oʻrta', 'Yuqori', 'Ultra', 'MAX']; if (b) { b.textContent = 'Grafika: ' + N[GQ]; b.onclick = function () { var n = (GQ + 1) % 5; try { localStorage.setItem('uy3d-gq', String(n)) } catch (e) { } toast2('✨ Grafika: ' + N[n] + (n >= 3 ? ' — kuchli kompyuter kerak! Qotib qolsa, pasaytir' : '') + ' — qayta yuklanmoqda…'); try { save() } catch (e) { } setTimeout(function () { location.reload() }, 700) } }
+      var b = document.getElementById('bGq'), N = ['Past (560p)', 'Oʻrta (790p)', 'Yuqori (1080p HD)', 'Ultra (1480p HD)', 'MAX (4K)']; if (b) { b.value = String(GQ); b.onchange = function () { var n = +b.value; b.blur(); if (n === GQ) return; try { localStorage.setItem('uy3d-gq', String(n)) } catch (e) { } toast2('✨ Grafika: ' + N[n] + (n >= 3 ? ' — kuchli kompyuter kerak! Qotib qolsa, pasaytir' : '') + ' — qayta yuklanmoqda…'); try { save() } catch (e) { } setTimeout(function () { location.reload() }, 700) } }
       rd.domElement.addEventListener('webglcontextlost', function (e) {
         e.preventDefault(); if (document.getElementById('glLost')) return; var d = document.createElement('div'); d.id = 'glLost';
         d.innerHTML = '<div><b>😵 Videokarta charchab qoldi</b><p>' + (GQ > 0 ? '3D tasvir uchun kompyuter kuchi yetmadi. Grafikani pasaytirib, qayta yuklaymiz.' : 'Grafika allaqachon eng past darajada. Brauzerni qayta ochib koʻr.') + '</p><button id="glR">🔄 ' + (GQ > 0 ? 'Grafikani pasaytirib qayta yuklash' : 'Qayta yuklash') + '</button></div>'; document.body.appendChild(d);
@@ -14071,8 +14076,8 @@
       function setup() {
         if (!THREE.EffectComposer || !THREE.UnrealBloomPass) return; var w = view.clientWidth || innerWidth, h = view.clientHeight || innerHeight, pr = rd.getPixelRatio(), rt;
         if (rd.capabilities.isWebGL2 && THREE.WebGLMultisampleRenderTarget) { rt = new THREE.WebGLMultisampleRenderTarget(w * pr, h * pr, { format: THREE.RGBAFormat }); rt.samples = 4 }
-        var c = rt ? new THREE.EffectComposer(rd, rt) : new THREE.EffectComposer(rd), rp = new THREE.RenderPass(scene, cam); c.addPass(rp); c.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w, h), .3, .5, .9)); c.setSize(w, h); COMPRP = rp; COMP = c;
-        window.addEventListener('resize', function () { if (COMP) COMP.setSize(view.clientWidth, view.clientHeight) })
+        var c = rt ? new THREE.EffectComposer(rd, rt) : new THREE.EffectComposer(rd), rp = new THREE.RenderPass(scene, cam); c.addPass(rp); c.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(w, h), .3, .5, .9)); c.setSize(w, h); c.setPixelRatio(pr); COMPRP = rp; COMP = c;
+        window.addEventListener('resize', function () { if (COMP) { COMP.setPixelRatio(rd.getPixelRatio()); COMP.setSize(view.clientWidth, view.clientHeight) } })
       }
       setTimeout(nx, 300)
     })();
